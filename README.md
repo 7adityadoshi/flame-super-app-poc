@@ -20,9 +20,17 @@ To demo: open a link, tap Sign In, choose "Continue as Aditya Doshi" for the stu
 
 ## Screenshots
 
-| V1: Google Site build | V2: single-file build | V3: multi-page build |
+**V1: the original Google Site** ([open it](https://sites.google.com/view/campus-one/home)), as seen on a desktop browser and on a phone.
+
+| Desktop | Phone |
+| --- | --- |
+| ![V1 Google Site, desktop](docs/v1-googlesite-desktop.png) | ![V1 Google Site, phone](docs/v1-googlesite-mobile.png) |
+
+**All versions, home screen**
+
+| V1: archived copy | V2: single-file build | V3: multi-page build |
 | --- | --- | --- |
-| ![V1 home](docs/v1-home.png) | ![V2 home](docs/v2-home.png) | ![V3 home](docs/v3-home.png) |
+| ![V1 archived home](docs/v1-home.png) | ![V2 home](docs/v2-home.png) | ![V3 home](docs/v3-home.png) |
 
 ## What the app does
 
