@@ -17,6 +17,13 @@ All versions in one place: [versions index](https://7adityadoshi.github.io/flame
 
 To demo: open a link, tap Sign In, choose "Continue as Aditya Doshi" for the student view, or "Continue as Admin" for the admin console. Use the Student / Admin toggle at the top to switch views. Reset demo data from Profile.
 
+
+## Screenshots
+
+| V1: Google Site build | V2: single-file build | V3: multi-page build |
+| --- | --- | --- |
+| ![V1 home](docs/v1-home.png) | ![V2 home](docs/v2-home.png) | ![V3 home](docs/v3-home.png) |
+
 ## What the app does
 
 Student view
