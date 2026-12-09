@@ -1,5 +1,5 @@
 
-    const STORE_KEY = 'campus_one_flame_v2';
+    const STORE_KEY = 'campus_one_flame_v3';
     console.log('%cCampus One \u2022 Proof of concept made by Aditya Doshi: MBA PGB1', 'font-weight:700;color:#0B6B4F;');
     const DEMO_ACADEMIC_LABEL = 'Connects to live MyFLAME and Moodle in production';
     const DEMO_WA_LABEL = 'Mirrors official WhatsApp groups';
