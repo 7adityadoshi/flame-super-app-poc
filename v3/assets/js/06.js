@@ -140,9 +140,6 @@
       } else if (act === 'collect-parcel') {
         const p = store.parcels.find(x => x.id === btn.dataset.id);
         if (p) { p.status = 'Collected'; saveStore(); showToast('Parcel Collected', `${p.courier} verified via OTP ${p.otp}`); scheduleRender(); }
-      } else if (act === 'pickup-alteration') {
-        const a = store.alterations.find(x => x.id === btn.dataset.id);
-        if (a) { a.status = 'Picked Up'; saveStore(); showToast('Garment Picked Up', `${a.garment} closed on Tailor queue`); scheduleRender(); }
       } else if (act === 'collect-laundry') {
         const l = store.laundry.find(x => x.id === btn.dataset.id);
         if (l) { l.status = 'Collected'; saveStore(); showToast('Laundry Collected', `${l.bagNumber} synced with Admin A`); scheduleRender(); }
@@ -320,20 +317,6 @@
         store.parcels.unshift(item);
         pushFeedCard({ bucket: 'Jobs', badge: 'Parcel Desk', headline: `Parcel arrived at ${item.gate} (OTP ${otp})`, detail: `${item.courier} for ${item.student} • Collect by ${item.collectBy}.`, refType: 'parcels', refId: item.id });
         f.reset();
-      } else if (f.dataset.form === 'admin-alt-quote') {
-        const pEl = f.querySelector('[name="price"]');
-        const price = Number(pEl.value);
-        if (!price || Number.isNaN(price) || price < 20) {
-          showToast('Invalid fee', 'Enter an alteration fee of ₹20 or more');
-          return;
-        }
-        const alt = store.alterations.find(a => String(a.id) === String(f.dataset.altId));
-        if (!alt) { showToast('Request not found', 'Alteration request is missing'); return; }
-        alt.price = price;
-        alt.status = 'Ready for Pickup';
-        saveStore();
-        f.reset();
-        pushFeedCard({ bucket: 'Jobs', badge: 'Tailor Studio', headline: `${alt.garment} ready for pickup`, detail: `Alteration fee set at ₹${price} for ${alt.student}.`, refType: 'alterations', refId: alt.id });
       }
     });
 

@@ -12,7 +12,7 @@
       ['Profile and Privacy', 'The Privacy settings lets you revoke any feed anytime, and the app redacts it instantly. Replay this tour from Profile whenever you like.']
     ],
     admin: [
-      ['Admin console', 'One console for all 7 campus desks: parcels, alterations, laundry, assist, warden, WhatsApp and clubs.'],
+      ['Admin console', 'One console for all 6 campus desks: parcels, laundry, assist, warden, WhatsApp and clubs.'],
       ['Desk tabs', 'Each tab is a working desk queue with demo records. Log a parcel or push an update and the student side reflects it.'],
       ['Role-based access', 'The admin view is separate from the student app. This sign-in is a role-based access preview; switch back to student anytime.'],
       ['Demo data only', 'Every record here is a placeholder, safe to explore and reset from the student Profile tab.']

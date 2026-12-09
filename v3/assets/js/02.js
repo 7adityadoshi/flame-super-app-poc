@@ -293,18 +293,16 @@
     }
 
     /* ------------------------------------------------------------------------
-       STUDENT SERVICES DIRECTORY, ALL 14 END-TO-END MODULES IN CLEAN 2-COL GRID
+       STUDENT SERVICES DIRECTORY, END-TO-END MODULES IN CLEAN 2-COL GRID
        ------------------------------------------------------------------------ */
     function renderStudentServices() {
       const pendingPrc = store.parcels.filter(p => p.status === 'Pending').length;
-      const openAlt = store.alterations.filter(a => a.status !== 'Picked Up').length;
       const readyLnd = store.laundry.filter(l => l.status === 'Ready for Pickup').length;
       const openTkt = store.tickets.filter(t => t.status !== 'Resolved').length;
       const studyTot = store.studyTracker.sessions.reduce((a, s) => a + Number(s.minutes || 0), 0);
 
       const tilesAll = [
         { sheet: 'parcels', title: 'Parcel Desk', stat: `${pendingPrc} waiting • OTP` },
-        { sheet: 'alterations', title: 'Tailor & Alterations', stat: `${openAlt} active job` },
         { sheet: 'laundry', title: 'Laundry Counter', stat: readyLnd ? 'BAG-104 Ready' : 'All collected' },
         { sheet: 'tickets', title: 'Assist Tickets', stat: `${openTkt} open` },
         { sheet: 'warden', title: 'Warden & Passes', stat: `${store.wardenMeetings.length} meetings` },
@@ -480,12 +478,11 @@
     }
 
     /* ------------------------------------------------------------------------
-       LIVE ADMIN CONSOLE, LIGHT PALE-MINT HEADER BAND & ALL 7 CAMPUS DESKS
+       LIVE ADMIN CONSOLE, LIGHT PALE-MINT HEADER BAND & ALL 6 CAMPUS DESKS
        ------------------------------------------------------------------------ */
     function renderAdminConsole() {
       const tabs = [
         { id: 'parcels', label: 'Parcels' },
-        { id: 'alterations', label: 'Alterations' },
         { id: 'laundry', label: 'Laundry' },
         { id: 'tickets', label: 'Assist' },
         { id: 'warden', label: 'Warden' },
@@ -533,25 +530,6 @@
                 <div class="status-line"><span>${esc(p.student)} • OTP <strong>${esc(p.otp)}</strong></span><span class="pill ${p.status === 'Collected' ? 'bottle' : ''}">${esc(p.status)}</span></div>
                 <div class="card-headline">${esc(p.courier)}, ${esc(p.gate)}</div>
                 <div class="card-caption">Collect by ${esc(p.collectBy)}</div>
-              </div>`).join('')}
-          </div>`;
-      } else if (cur === 'alterations') {
-        body = `
-          <div class="stack-12">
-            ${store.alterations.map(a => `
-              <div class="ed-card">
-                <div class="status-line"><span>${esc(a.student)} • Needed ${esc(a.neededBy)}</span><span class="pill bottle">${esc(a.status)}</span></div>
-                <div class="card-headline">${esc(a.garment)}</div>
-                <p class="card-caption">${esc(a.instructions)} ${a.price ? `• Quoted ₹${esc(a.price)}` : ''}</p>
-                ${a.status === 'Submitted' ? `
-                  <form class="form-stack" data-form="admin-alt-quote" data-alt-id="${esc(a.id)}" style="margin-top:10px;" novalidate>
-                    <div class="field">
-                      <label for="altPrice_${esc(a.id)}">Set Alteration Fee (₹) &amp; Mark Ready</label>
-                      <input id="altPrice_${esc(a.id)}" name="price" type="number" min="20" class="input" placeholder="180" required />
-                    </div>
-                    <button type="submit" class="btn-primary bottle">Quote Price &amp; Notify Student</button>
-                  </form>
-                ` : ''}
               </div>`).join('')}
           </div>`;
       } else if (cur === 'laundry') {
@@ -874,28 +852,6 @@
                   <div class="card-bottom-bar">
                     <button type="button" class="btn-primary bottle" data-action="collect-parcel" data-id="${esc(p.id)}">Verify OTP ${esc(p.otp)} &amp; Mark Collected</button>
                   </div>` : ''}
-              </div>`).join('')}
-          </div>`;
-      } else if (type === 'alterations') {
-        titleEl.textContent = 'Tailor & Alterations';
-        bodyEl.innerHTML = `
-          <div class="stack-12">
-            <form id="formStudentAlt" class="ed-card form-stack" novalidate>
-              <h3 class="card-headline">New Alteration Request</h3>
-              <div class="field"><label for="saGarment">Garment</label><input id="saGarment" name="garment" class="input" placeholder="Kurta / Formal Trousers" required /></div>
-              <div class="field"><label for="saInst">Tailoring Instructions</label><input id="saInst" name="instructions" class="input" placeholder="Hem length by 1.5 inches" required /></div>
-              <div class="field"><label for="saDate">Needed-By Date</label><input id="saDate" name="neededBy" class="input" placeholder="Friday, 4:00 PM" required /></div>
-              <span class="field-err" id="errSaForm" role="alert">Fill in garment, instructions, and needed-by date.</span>
-              <button type="submit" class="btn-primary bottle">Submit to Tailor Queue</button>
-            </form>
-            ${store.alterations.map(a => `
-              <div class="ed-card">
-                <div class="status-line"><span>Needed ${esc(a.neededBy)}</span><span class="pill bottle">${esc(a.status)}</span></div>
-                <div class="card-headline">${esc(a.garment)} ${a.price ? `• ₹${esc(a.price)}` : ''}</div>
-                <p class="card-caption">${esc(a.instructions)}</p>
-                ${a.status === 'Ready for Pickup' ? `
-                  <div class="card-bottom-bar"><button type="button" class="btn-primary bottle" data-action="pickup-alteration" data-id="${esc(a.id)}">Confirm Garment Pickup</button></div>
-                ` : ''}
               </div>`).join('')}
           </div>`;
       } else if (type === 'laundry') {

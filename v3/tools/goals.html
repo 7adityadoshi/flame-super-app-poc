@@ -40,7 +40,7 @@ if(!ok){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch
     by saveStore(). Top-level keys include: auth (signedIn, step, email, studentLabel,
     consented, mobile, adminOk, adminIntent), ui (role, tab, adminTab, sheet), permissions
     (toggles), connectedAI, plus one key per desk queue (parcels, laundry,
-    alterations, tickets, warden, whatsapp, clubs) and per module (cafe, wallet, gyaan,
+    tickets, warden, whatsapp, clubs) and per module (cafe, wallet, gyaan,
     myflame, moodle). See createSeedStore() for the authoritative key list.
 
   DEMO-DATA LAYER AND REPLACING IT WITH A REAL API
@@ -52,7 +52,7 @@ if(!ok){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch
   CLIENT-SIDE ROUTES AND VIEWS
     Auth gate steps: cover, signin (student/admin SSO chooser), consent + mobile connector.
     Student tabs (store.ui.tab): home feed, services/portals, cafe, wallet, gyaan, profile.
-    Admin console tabs (store.ui.adminTab): parcels, alterations, laundry, assist, warden,
+    Admin console tabs (store.ui.adminTab): parcels, laundry, assist, warden,
     whatsapp, clubs. Bottom sheets: privacy, reminders, notification center, module sheets.
 
   SIMULATED, NEVER REAL IN THIS BUILD

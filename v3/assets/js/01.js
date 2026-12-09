@@ -23,9 +23,6 @@
           { id: 'prc-1', student: 'Aditya Doshi', courier: 'Courier Service A', gate: 'Main Gate Parcel Desk', collectBy: 'Today, 8:00 PM', otp: '4829', note: 'Academic Textbooks Box', status: 'Pending', createdAt: now - 15 * 60 * 1000 },
           { id: 'prc-2', student: 'Aditya Doshi', courier: 'Express Parcel B', gate: 'Hostel Block A Desk', collectBy: 'Tomorrow, 6:00 PM', otp: '7314', note: 'Stationery & Lab Kit', status: 'Pending', createdAt: now - 3 * 3600 * 1000 }
         ],
-        alterations: [
-          { id: 'alt-1', student: 'Aditya Doshi', garment: 'Formal Presentation Blazer', instructions: 'Shorten sleeves by 1 inch and press seams', neededBy: 'Tomorrow, 5:00 PM', price: null, status: 'Submitted', createdAt: now - 4 * 3600 * 1000 }
-        ],
         laundry: [
           { id: 'lnd-1', student: 'Aditya Doshi', bagNumber: 'BAG-104', itemsCount: 12, notes: 'Standard wash & fold', status: 'Ready for Pickup', updatedAt: now - 45 * 60 * 1000 }
         ],
