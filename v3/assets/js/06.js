@@ -20,7 +20,7 @@
         return;
       }
       if (act === 'sso-student') {
-        store.auth.email = 'aarav.shah@flame.edu.in';
+        store.auth.email = 'aditya.doshi@flame.edu.in';
         store.auth.studentLabel = 'Aditya Doshi';
         store.auth.signedIn = true; store.auth.adminOk = false;
         store.ui.role = 'student'; store.auth.consented = true; store.auth.consentedAt = Date.now(); store.auth.step = 'done';
@@ -28,7 +28,7 @@
         return;
       }
       if (act === 'sso-admin') {
-        store.auth.email = 'aarav.shah@flame.edu.in';
+        store.auth.email = 'aditya.doshi@flame.edu.in';
         store.auth.signedIn = true; store.auth.adminOk = true; store.auth.adminIntent = false;
         store.auth.consented = true; store.auth.consentedAt = store.auth.consentedAt || Date.now();
         store.ui.role = 'admin'; store.auth.step = 'done';
@@ -90,7 +90,7 @@
 
       if (act === 'quick-fill-email') {
         const inp = document.getElementById('signinEmail');
-        if (inp) { inp.value = 'aarav.shah@flame.edu.in'; inp.focus(); }
+        if (inp) { inp.value = 'aditya.doshi@flame.edu.in'; inp.focus(); }
       } else if (act === 'back-to-signin') {
         store.auth.step = 'signin'; store.auth.signedIn = false; saveStore(); scheduleRender();
       } else if (act === 'complete-consent') {

@@ -37,7 +37,7 @@
               <p class="card-caption">One tap, no typing, no password, no network request.</p>
             </div>
             <div class="ed-card form-stack">
-              <button type="button" class="btn-primary bottle" data-action="sso-student">Continue as Aditya Doshi<br /><span style="font-weight:400;font-size:11px;opacity:0.85;">aarav.shah@flame.edu.in • Student</span></button>
+              <button type="button" class="btn-primary bottle" data-action="sso-student">Continue as Aditya Doshi<br /><span style="font-weight:400;font-size:11px;opacity:0.85;">aditya.doshi@flame.edu.in • Student</span></button>
               <button type="button" class="btn-secondary" data-action="sso-admin">Continue as Admin (master panel demo)</button>
               <span class="demo-source-label">Local sign-in, no external network request or password stored. In this proof of concept any @flame.edu.in email opens the master admin panel, a demo of role-based access.</span>
             </div>
@@ -429,7 +429,7 @@
               <span class="pill bottle">SSO</span>
             </div>
             <h1 class="card-headline" style="font-size:1.15rem;">${esc(store.auth.studentLabel)}</h1>
-            <p class="card-caption">${esc(store.auth.email || 'aarav.shah@flame.edu.in')} • Hostel Block A</p>
+            <p class="card-caption">${esc(store.auth.email || 'aditya.doshi@flame.edu.in')} • Hostel Block A</p>
           </div>
 
           <div class="ed-card">
