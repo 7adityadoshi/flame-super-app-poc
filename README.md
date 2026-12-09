@@ -11,7 +11,7 @@ Everything runs in the browser with demo data. There is no backend, no real sign
 | V1 | The original prototype, as first published on Google Sites | [Original Google Site](https://sites.google.com/view/campus-one/home) plus archived copy at [/v1/](https://7adityadoshi.github.io/flame-super-app-poc/v1/) |
 | V2 | Single-file build on GitHub Pages, with real name and fixes | [/v2/](https://7adityadoshi.github.io/flame-super-app-poc/v2/) |
 | V3 | Multi-page responsive build: phone and PC layouts, student and admin views | [/v3/](https://7adityadoshi.github.io/flame-super-app-poc/v3/) |
-| V4 | Full look and feel redesign, admin parity and a same-page student/admin switch | In progress |
+| V4 | Fresh rebuild (React + TypeScript): same Campus One identity, new layout system, admin parity, same-page student/admin switch | [/v4/](https://7adityadoshi.github.io/flame-super-app-poc/v4/) |
 
 All versions in one place: [versions index](https://7adityadoshi.github.io/flame-super-app-poc/versions/). Each version is a static folder in this repo, so you can see how far the app has come.
 
