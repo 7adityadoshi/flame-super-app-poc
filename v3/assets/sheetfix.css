@@ -1,0 +1,54 @@
+html body .sheet-backdrop {
+  z-index: 1200 !important;
+}
+
+html body .sheet-backdrop > .sheet-panel {
+  position: absolute !important;
+  inset-inline: 0 !important;
+  bottom: calc(var(--co-nav-height, 68px) + env(safe-area-inset-bottom, 0px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: min(
+    88dvh,
+    calc(
+      100dvh - var(--co-nav-height, 68px) -
+        env(safe-area-inset-bottom, 0px) - 12px
+    )
+  ) !important;
+  margin-inline: auto !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  border-start-start-radius: 24px !important;
+  border-start-end-radius: 24px !important;
+  will-change: transform;
+}
+
+html body .sheet-backdrop > .sheet-panel > .sheet-handle-bar,
+html body .sheet-backdrop > .sheet-panel > .sheet-header {
+  flex: 0 0 auto !important;
+}
+
+html body .sheet-backdrop > .sheet-panel > .sheet-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 900px) {
+  html body .sheet-backdrop > .sheet-panel {
+    bottom: 16px !important;
+    max-height: min(88dvh, calc(100dvh - 32px)) !important;
+  }
+
+  html body .sheet-backdrop > .sheet-panel > .sheet-body {
+    padding-bottom: calc(
+      var(--co-nav-height, 68px) + 40px +
+        env(safe-area-inset-bottom, 0px)
+    ) !important;
+  }
+}
