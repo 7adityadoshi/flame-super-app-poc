@@ -1,0 +1,1 @@
+(function(){function fit(){var h=window.innerHeight;document.documentElement.style.setProperty('--app-h',h+'px');}fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);})();

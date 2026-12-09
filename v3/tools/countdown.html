@@ -1,0 +1,1980 @@
+<!DOCTYPE html><html lang="en"><head><head><script>(function(){function mk(){var m={};return {getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}}
+['localStorage','sessionStorage'].forEach(function(n){var ok=true;try{var s=window[n];s.setItem('__t','1');s.removeItem('__t')}catch(e){ok=false}
+if(!ok){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch(e2){}}})})();</script>
+<!-- =====================================================================================
+  CAMPUS ONE · FLAME UNIVERSITY SUPER-APP PROTOTYPE (SINGLE-FILE BUILD)
+  Campus One v3. Proof of concept designed and built by Aditya Doshi, MBA PGB1, FLAME University.
+
+  LLM HANDOFF GUIDE, FOR FUTURE MULTI-FILE GROWTH
+  This file is the whole app: markup, CSS and JS in one HTML document. Any LLM asked to
+  grow it into multiple files should split it as follows.
+
+  PROPOSED FUTURE FILE STRUCTURE
+    index.html            the static shell: header, bottom nav, auth gate root, sheet root
+    css/tokens.css        design tokens at the top of the STYLE block (colors, fonts, radii)
+    css/base.css          layout primitives: app-header, app-main, bottom-nav, ed-card, grids
+    css/modules.css       module-specific styles (cafe, wallet, gyaan, myflame, moodle, tour)
+    js/data/seed.js       createSeedStore() and every demo-data constant
+    js/store.js           the central store, saveStore/loadStore, scheduleRender/commitRender
+    js/router.js          screen/tab routing and the sheet open/close dispatch
+    js/modules/cafe.js    CafeModule and its admin fragment
+    js/modules/wallet.js  WalletModule
+    js/modules/gyaan.js   GyaanModule assistant
+    js/modules/myflame.js MyflameModule
+    js/modules/moodle.js  MoodleModule
+    js/admin.js           renderAdminConsole and the 7 desk tabs
+    js/auth.js            cover page, SSO chooser, consent, mobile connector, role switch
+    js/tour.js            the guided-tour overlay (CHANGE 9 script at the end of body)
+    assets/               none yet; all icons are inline SVG, fonts are system stack
+
+  MODULE BOUNDARIES
+    Each campus module is an IIFE that registers a global (CafeModule, WalletModule,
+    GyaanModule, MyflameModule, MoodleModule) exposing the same contract: render(),
+    handlesSheet(kind), sheetTitle(kind), sheetBody(kind), handleAction(action, el),
+    handleSubmit(kind, form), handleInput(kind, form). The host in wiring-and-init
+    dispatches sheets, actions, submits and inputs to the first module that claims them.
+    The admin console and the auth flow live outside the module contract.
+
+  SHARED STATE
+    One central object, store, created by createSeedStore() and persisted to localStorage
+    by saveStore(). Top-level keys include: auth (signedIn, step, email, studentLabel,
+    consented, mobile, adminOk, adminIntent), ui (role, tab, adminTab, sheet), permissions
+    (toggles), connectedAI, plus one key per desk queue (parcels, laundry,
+    alterations, tickets, warden, whatsapp, clubs) and per module (cafe, wallet, gyaan,
+    myflame, moodle). See createSeedStore() for the authoritative key list.
+
+  DEMO-DATA LAYER AND REPLACING IT WITH A REAL API
+    All content comes from constants and seed functions inside store-and-helpers and the
+    module IIFEs (mf()/mo() self-seeders, cafe menu constants). To go live, replace each
+    seed/read with a fetch to the campus API and keep the store shape unchanged; renderers
+    read only from store, so no view code changes.
+
+  CLIENT-SIDE ROUTES AND VIEWS
+    Auth gate steps: cover, signin (student/admin SSO chooser), consent + mobile connector.
+    Student tabs (store.ui.tab): home feed, services/portals, cafe, wallet, gyaan, profile.
+    Admin console tabs (store.ui.adminTab): parcels, alterations, laundry, assist, warden,
+    whatsapp, clubs. Bottom sheets: privacy, reminders, notification center, module sheets.
+
+  SIMULATED, NEVER REAL IN THIS BUILD
+    Google SSO sign-in and admin sign-in, role-based access, mobile-number connector,
+    privacy settings capture, wallet balance and payments, push notifications and the bell
+    center, connected-AI toggles (Gemini, ChatGPT, Claude), Gyaan assistant answers,
+    MyFLAME and Moodle data, and every desk record. All people except Aditya Doshi are
+    placeholders. All data resets from Profile > Reset data.
+
+  FUTURE PWA AND HOSTING STEPS
+    1. Split per the structure above. 2. Add manifest.json (name, icons, cream theme color)
+    and a service worker that precaches the shell for offline. 3. Register the worker in
+    index.html. 4. Host statically: GitHub Pages (push to a repo, enable Pages) or export
+    to Google Sites, visibility Restricted. No build step is required today.
+  ===================================================================================== --><!-- Proof of concept made by Aditya Doshi: MBA PGB1 -->
+<meta name="author" content="Aditya Doshi: MBA PGB1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Campus One v3 · Labs tool</title>
+  <!-- Editorial Typography: Fraunces (Display Serif) & Plus Jakarta Sans (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+  
+<link rel="stylesheet" href="../assets/app.css"><link rel="stylesheet" href="../assets/shell.css"></head><body>
+  <a href="#mainViewport" class="skip-link">Skip to main content</a>
+  <div id="ariaLiveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="desktop-stage">
+    <div class="phone-frame" id="phoneFrame">
+
+      <!-- Desktop-Only Decorative Phone Top Strip (Hidden < 480px) -->
+      <div class="phone-status-strip" aria-hidden="true">
+        <span id="statusClock">09:41</span>
+        <div class="speaker-slot"></div>
+        <span>FLAME • Wi-Fi</span>
+      </div>
+
+      <!-- Sticky Core Dual-Role Header -->
+      <header class="app-header">
+        <button type="button" class="brand-wordmark" data-action="go-home" aria-label="Campus One Home">
+          <span class="brand-title">Campus One<span class="brand-dot"></span></span>
+        </button>
+
+        <div class="role-segmented" role="group" aria-label="Switch active role">
+          <button type="button" class="role-seg-btn active" id="btnRoleStudent" data-action="switch-role" data-set-role="student" aria-pressed="true">
+            Student
+          </button>
+          <button type="button" class="role-seg-btn" id="btnRoleAdmin" data-action="switch-role" data-set-role="admin" aria-pressed="false">
+            <span class="role-live-pip"></span>Admin
+          </button>
+        </div>
+
+        <button type="button" class="bell-trigger fullscreen-toggle" id="btnFullscreen" data-action="toggle-fullscreen" aria-label="Toggle fullscreen" hidden="">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M16 3h3a2 2 0 0 1 2 2v3"></path><path d="M8 21H5a2 2 0 0 1-2-2v-3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
+        </button>
+        <button type="button" class="bell-trigger" id="bellButton" data-action="open-notif-center" aria-label="Open Notification Center">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="bell-count" id="bellCountBadge">4</span>
+        </button>
+      </header>
+
+      <!-- Light Pastel Live Push Toast Banner -->
+      <div class="live-toast" id="liveToast" role="status">
+        <div style="min-width:0;">
+          <div class="live-toast-title" id="liveToastTitle">New campus push</div>
+          <div class="live-toast-sub" id="liveToastSub">Updated just now</div>
+        </div>
+        <button type="button" class="live-toast-btn" id="liveToastBtn">View</button>
+      </div>
+
+      <!-- Main Scrollable Landmark -->
+      <main id="mainViewport" class="app-main" tabindex="-1"></main>
+
+      <!-- Student 5-Tab Bottom Navigation (Fixed with safe-area on < 480px) -->
+      <nav class="bottom-nav" id="studentBottomNav" aria-label="Primary student navigation" style="display: grid;">
+        <button type="button" class="nav-tab active" data-action="switch-tab" data-tab="home">
+          <span class="nav-tab-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          </span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-tab" data-action="switch-tab" data-tab="feed">
+          <span class="nav-tab-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><line x1="7" y1="8" x2="17" y2="8"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="7" y1="16" x2="13" y2="16"></line></svg>
+          </span>
+          <span>Feed</span>
+          <span class="nav-mini-dot" id="feedTabDot"></span>
+        </button>
+        <button type="button" class="nav-tab" data-action="switch-tab" data-tab="services">
+          <span class="nav-tab-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+          </span>
+          <span>Services</span>
+        </button>
+        <button type="button" class="nav-tab" data-action="switch-tab" data-tab="gyaan">
+          <span class="nav-tab-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"></path></svg>
+          </span>
+          <span>Gyaan</span>
+        </button>
+        <button type="button" class="nav-tab" data-action="switch-tab" data-tab="profile">
+          <span class="nav-tab-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </span>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <!-- Single Reusable BottomSheet / Modal Drawer -->
+      <div class="sheet-backdrop" id="sheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden="">
+        <div class="sheet-panel" id="sheetPanel">
+          <div class="sheet-handle-bar" aria-hidden="true"></div>
+          <div class="sheet-header">
+            <h2 class="sheet-title" id="sheetTitle">Details</h2>
+            <button type="button" class="sheet-close-btn" data-action="close-sheet" aria-label="Close sheet">×</button>
+          </div>
+          <div class="sheet-body" id="sheetBody"></div>
+        </div>
+      </div>
+
+      <!-- Sign-In + Consent Lock Overlay -->
+      <section class="auth-gate" id="authGate" aria-label="Sign in and Privacy Consent">
+          <div class="stack-12 cover-page" style="max-width:400px;margin:auto 0;text-align:center;">
+            <div>
+              <span class="pill cobalt">FLAME UNIVERSITY • PROTOTYPE</span>
+              <h1 style="font-family:var(--font-serif);font-size:2.4rem;margin:16px 0 8px;">Campus One</h1>
+              <p class="card-caption" style="font-size:1rem;">Push, not pull. Every parcel, cafe order, class, grade and club update arrives in one calm feed.</p>
+            </div>
+            <button type="button" class="btn-primary bottle" data-action="cover-signin" style="max-width:240px;margin:10px auto 0;">Sign in</button>
+            <p class="demo-source-label" style="margin-top:26px;">Proof of concept made by Aditya Doshi: MBA PGB1</p>
+          </div></section>
+    </div>
+
+    <!-- Desktop Pitch Helper (>= 480px only) -->
+    <div class="desktop-helper-pill">
+      <span class="desktop-helper-dot"></span>
+      <span>Unified Store <code>campus_one_flame_v2</code> • Student &amp; Admin Live Sync</span>
+      <button type="button" class="desktop-link-btn" data-action="reset-demo">Reset Demo</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SCRIPT BLOCK 1: UNIFIED STORE, DEBOUNCED PERSISTENCE & CORE HELPERS
+       ======================================================================== -->
+  <!-- ===== SECTION: STORE AND HELPERS (central store, seed data, shared utils) ===== -->
+  
+
+  <!-- ========================================================================
+       SCRIPT BLOCK 2: RENDERERS (AUTH, DECLUTTERED TABS, ADMIN & SHEETS)
+       ======================================================================== -->
+  <!-- ===== SECTION: RENDERERS (student screens, admin console, auth gate markup) ===== -->
+  
+
+  <!-- ========================================================================
+       SCRIPT BLOCK 3: GYAAN AI ENGINE, REMINDER SCHEDULER & BOX BREATHING
+       ======================================================================== -->
+  <!-- ===== SECTION: FLOWS AND ENGINE (sheets, actions, submits, inputs, routing) ===== -->
+  
+
+  <!-- ========================================================================
+       SCRIPT BLOCK 4: DELEGATED EVENTS, FORM VALIDATION & APP INIT
+       ======================================================================== -->
+  <!-- ===== SECTION: CAMPUS MODULES (cafe, wallet, gyaan, myflame, moodle IIFEs) ===== -->
+  
+
+  <!-- ===== SECTION: INSIGHTS ===== -->
+  `;
+  }
+
+  const art = {
+    "Bottle": ["#E4F1EC", `<rect x="29" y="13" width="18" height="12" rx="4" fill="#72A997"/><rect x="24" y="22" width="28" height="48" rx="10" fill="#8DC8B3"/><rect x="29" y="35" width="18" height="4" rx="2" fill="#E4F1EC"/>`],
+    "ID card": ["#E9EDFA", `<rect x="15" y="18" width="50" height="44" rx="7" fill="#91A9E4"/><circle cx="30" cy="35" r="7" fill="#FFFDF8"/><rect x="41" y="29" width="16" height="4" rx="2" fill="#FFFDF8"/><rect x="41" y="38" width="13" height="3" rx="2" fill="#FFFDF8"/><rect x="24" y="49" width="33" height="4" rx="2" fill="#FFFDF8"/>`],
+    "Earphones": ["#F8E8E9", `<path d="M20 45V31a20 20 0 0 1 40 0v14" stroke="#C9828C" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="15" y="41" width="13" height="20" rx="6" fill="#D9A2A9"/><rect x="52" y="41" width="13" height="20" rx="6" fill="#D9A2A9"/>`],
+    "Charger": ["#F5EBD9", `<rect x="22" y="26" width="36" height="34" rx="8" fill="#D4B88C"/><path d="M33 26V15m14 11V15M40 60v9" stroke="#A68C60" stroke-width="5" stroke-linecap="round"/>`],
+    "Notebook": ["#EAE8F7", `<rect x="22" y="13" width="39" height="55" rx="5" fill="#A9A2D3"/><path d="M31 13v55" stroke="#FFFDF8" stroke-width="3"/><path d="M36 29h17m-17 9h17m-17 9h17" stroke="#FFFDF8" stroke-width="2" stroke-linecap="round"/>`],
+    "Keys": ["#E6EFE6", `<circle cx="28" cy="32" r="12" stroke="#76A184" stroke-width="7" fill="none"/><path d="M38 41l20 20m-8-8l7-7m-1 15l7-7" stroke="#76A184" stroke-width="6" stroke-linecap="round"/>`]
+  };
+
+  function illustration(category) {
+    const a = art[category] || art.Bottle;
+    return `<div class="art" style="background:${a[0]}"><svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">${a[1]}</svg></div>`;
+  }
+
+  function chip(label, active, action) {
+    return `<button type="button" class="chip-btn${active ? " active" : ""}" data-action="lab-lost-filter" data-filter="${esc(label)}">${esc(label)}</button>`;
+  }
+
+  function render() {
+    const items = state.items.filter(x => {
+      if (state.filter === "Mine") return x.mine;
+      if (state.filter === "Lost" || state.filter === "Found") return x.kind === state.filter;
+      return true;
+    });
+    const open = state.items.filter(x => x.status === "Lost" || x.status === "Found").length;
+
+    const cards = items.length ? items.map(x => {
+      const claimed = x.status === "Claim sent";
+      const resolved = x.status === "Resolved";
+      return `<div class="ed-card">
+        ${illustration(x.category)}
+        <div class="rowline" style="margin-bottom:8px;flex-wrap:wrap">
+          <span class="pill ${x.kind === "Lost" ? "on" : ""}">${esc(x.kind)}</span>
+          <span class="small muted">${esc(x.date)}</span>
+        </div>
+        <div style="font-weight:700;font-size:16px;margin-bottom:5px">${esc(x.category)}</div>
+        <div class="desc muted">${esc(x.description)}</div>
+        <div class="small muted" style="margin-top:9px">${esc(x.location)}</div>
+        <div class="small muted" style="margin-top:4px">Reported by ${esc(x.owner)}</div>
+        <div style="margin-top:10px"><span class="pill">${esc(x.status)}</span></div>
+        ${claimed ? `<div style="margin-top:9px;font-size:12px;color:${C.green};font-weight:700">Pickup code: ${esc(x.code || "")}</div>` : ""}
+        ${resolved ? `<div class="small muted" style="margin-top:8px">This item has been resolved.</div>` : ""}
+        <div class="lost-card-actions">
+          ${!x.mine && x.kind === "Found" && !claimed && !resolved ? `<button type="button" class="primary" data-action="lab-lost-claim" data-id="${x.id}">Claim this</button>` : ""}
+          ${x.mine && !resolved ? `<button type="button" class="btn-secondary" data-action="lab-lost-resolve" data-id="${x.id}">Mark resolved</button>` : ""}
+          ${state.pending === x.id ? `<div style="width:100%;padding:10px;background:${C.cream};border-radius:9px">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px">Send a claim request?</div>
+            <div class="small muted" style="margin-bottom:9px">The campus desk will coordinate the handover.</div>
+            <button type="button" class="primary" data-action="lab-lost-confirm" data-id="${x.id}">Confirm claim</button>
+            <button type="button" class="btn-secondary" data-action="lab-lost-cancel">Cancel</button>
+          </div>` : ""}
+        </div>
+      </div>`;
+    }).join("") : `<div class="ed-card empty">No items found in this category.<div class="small muted" style="margin-top:5px">Try another filter or report an item.</div></div>`;
+
+    return `${style()}<div class="lost-wrap">
+      <div class="rowline">
+        <span class="small muted">FLAME University · Pune</span>
+      </div>
+      <h2 class="lost-title">Lost and Found</h2>
+      <div class="small muted">A little help goes a long way. Find what you've lost or reunite someone with their belongings.</div>
+
+      <div class="ed-card" style="margin-top:16px;background:#F5EFE3">
+        <div class="rowline">
+          <div><div class="small muted">Open campus reports</div><div class="lost-count">${open}</div></div>
+          <div style="font-size:29px"></div>
+        </div>
+        <div class="small muted">Items currently awaiting their owners</div>
+      </div>
+
+      <div class="rowline" style="margin:18px 0 6px">
+        <h3 style="font-family:var(--font-serif,Georgia,serif);font-size:19px;margin:0">Campus items</h3>
+        <span class="small muted">${items.length} results</span>
+      </div>
+      <div class="filter-row">
+        ${["All", "Lost", "Found", "Mine"].map(f => chip(f, state.filter === f)).join("")}
+      </div>
+      <div class="item-grid">${cards}</div>
+
+      <div class="ed-card" style="margin-top:20px">
+        <h3 style="font-family:var(--font-serif,Georgia,serif);font-size:20px;margin:0 0 5px">Report an item</h3>
+        <div class="small muted">Help the campus community by sharing a lost or found item.</div>
+        <label>I'm reporting a</label>
+        <select class="lost-input" data-action="lab-lost-kind">
+          <option value="Lost" ${state.draft.kind === "Lost" ? "selected" : ""}>Lost item</option>
+          <option value="Found" ${state.draft.kind === "Found" ? "selected" : ""}>Found item</option>
+        </select>
+        <label>Category</label>
+        <select class="lost-input" data-action="lab-lost-category">
+          ${categories.map(c => `<option ${state.draft.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+        </select>
+        <label>Last seen / Found at</label>
+        <select class="lost-input" data-action="lab-lost-location">
+          ${locations.map(c => `<option ${state.draft.location === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+        </select>
+        <label>Description</label>
+        <textarea class="lost-input" rows="3" maxlength="240" placeholder="Describe the item, colour, distinctive details..." data-action="lab-lost-description" style="resize:vertical">${esc(state.draft.description)}</textarea>
+        <div class="small muted" style="margin:6px 0 12px">Avoid sharing sensitive personal information.</div>
+        <button type="button" class="primary" style="width:100%" data-action="lab-lost-post">Post report →</button>
+      </div>
+      <div class="small muted" style="text-align:center;padding:10px 0 18px">FLAME University · Student Campus Services</div>
+    </div>`;
+  }
+
+  function handleAction(act, btn) {
+    const d = btn && btn.dataset ? btn.dataset : {};
+    if (!act || !act.startsWith("lab-lost-")) return false;
+
+    if (act === "lab-lost-kind") state.draft.kind = btn.value;
+    else if (act === "lab-lost-category") state.draft.category = categories.includes(btn.value) ? btn.value : "Bottle";
+    else if (act === "lab-lost-location") state.draft.location = locations.includes(btn.value) ? btn.value : "Library";
+    else if (act === "lab-lost-description") {
+      state.draft.description = String(btn.value || "").slice(0, 240);
+      save();
+      return true;
+    }
+    else if (act === "lab-lost-filter") {
+      state.filter = ["All", "Lost", "Found", "Mine"].includes(d.filter) ? d.filter : "All";
+    }
+    else if (act === "lab-lost-post") {
+      const desc = state.draft.description.trim();
+      if (!desc) {
+        state.message = "Please add a short description before posting.";
+        window.LabsRerender();
+        return true;
+      }
+      const date = new Date();
+      const today = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+      state.items.unshift({
+        id: state.serial++, category: categories.includes(state.draft.category) ? state.draft.category : "Bottle",
+        kind: state.draft.kind === "Found" ? "Found" : "Lost",
+        date: today, status: state.draft.kind === "Found" ? "Found" : "Lost",
+        location: locations.includes(state.draft.location) ? state.draft.location : "Library",
+        description: desc, owner: "Aditya Doshi", mine: true
+      });
+      state.draft.description = "";
+      state.filter = "All";
+      state.message = "";
+    }
+    else if (act === "lab-lost-claim") {
+      const id = Number(d.id);
+      if (!Number.isFinite(id)) return false;
+      const item = state.items.find(x => x.id === id && !x.mine && x.kind === "Found" && x.status === "Found");
+      if (!item) return true;
+      state.pending = id;
+    }
+    else if (act === "lab-lost-confirm") {
+      const id = Number(d.id);
+      const item = state.items.find(x => x.id === id && x.status === "Found" && !x.mine);
+      if (item && state.pending === id) {
+        item.status = "Claim sent";
+        item.code = "LF-" + String(1000 + Math.floor(Math.random() * 9000));
+      }
+      state.pending = null;
+    }
+    else if (act === "lab-lost-cancel") state.pending = null;
+    else if (act === "lab-lost-resolve") {
+      const id = Number(d.id);
+      const item = state.items.find(x => x.id === id && x.mine);
+      if (item) item.status = "Resolved";
+    }
+    else return false;
+
+    save();
+    if (typeof window.LabsRerender === "function") window.LabsRerender();
+    return true;
+  }
+
+  window.LabsParts[KEY] = {
+    title: "Lost and Found",
+    blurb: "Report or claim lost items across campus",
+    render,
+    handleAction,
+    handleInput: function (el) {
+      return handleAction(el.dataset.action, el);
+    }
+  };
+
+  save();
+})();
+
+} catch (e) { console.warn("insights part failed", e); }
+try {
+(function () {
+  "use strict";
+
+  window.LabsParts = window.LabsParts || {};
+
+  const KEY = "clubs";
+  const PREFIX = "lab-clubs-";
+  const STORAGE = "flame_club_recruitment_v1";
+
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  const seed = [
+    { id: "debate", name: "Debate Society", area: "Culture", roles: ["Research Associate", "Speaker", "Content Writer"], days: 2, hours: 3 },
+    { id: "finance", name: "Finance Club", area: "Business", roles: ["Equity Research Analyst", "Events Associate", "Treasury Associate"], days: 5, hours: 4 },
+    { id: "design", name: "Design Collective", area: "Tech and Design", roles: ["UI Designer", "Creative Strategist", "Visual Designer"], days: 8, hours: 3 },
+    { id: "football", name: "Football Team", area: "Sport", roles: ["Team Coordinator", "Match Analyst", "Team Member"], days: 12, hours: 6 },
+    { id: "music", name: "Music Society", area: "Culture", roles: ["Vocalist", "Event Coordinator", "Instrumentalist"], days: 16, hours: 2 },
+    { id: "ecell", name: "Entrepreneurship Cell", area: "Business", roles: ["Startup Relations Associate", "Operations Associate", "Marketing Associate"], days: 20, hours: 4 },
+    { id: "photo", name: "Photography Club", area: "Tech and Design", roles: ["Photographer", "Photo Editor", "Social Media Associate"], days: 24, hours: 2 }
+  ];
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const deadline = days => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+
+  let state = {
+    area: "All",
+    fits: false,
+    tab: "clubs",
+    open: null,
+    applications: [],
+    drafts: {}
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE) || "null");
+    if (saved && typeof saved === "object") {
+      state = Object.assign(state, saved);
+      if (!Array.isArray(state.applications)) state.applications = [];
+      if (!state.drafts || typeof state.drafts !== "object") state.drafts = {};
+    }
+  } catch (e) {}
+
+  const persist = () => {
+    try {
+      localStorage.setItem(STORAGE, JSON.stringify(state));
+    } catch (e) {}
+  };
+
+  const clubs = seed.map((c, i) => ({
+    ...c,
+    deadline: deadline(c.days)
+  }));
+
+  const daysLeft = date => {
+    const d = new Date(date + "T00:00:00");
+    return Math.ceil((d.getTime() - today.getTime()) / 86400000);
+  };
+
+  const appFor = id => state.applications.find(a => a.clubId === id);
+
+  const style = `
+  `;
+
+  if (!document.getElementById("rm-clubs-style")) {
+    const holder = document.createElement("div");
+    holder.id = "rm-clubs-style";
+    holder.innerHTML = style;
+    document.head.appendChild(holder.firstElementChild);
+  }
+
+  const areas = ["All", "Culture", "Sport", "Business", "Tech and Design"];
+
+  function render() {
+    const appliedCount = state.applications.filter(a => a.status !== "Withdrawn").length;
+    const visible = clubs.filter(c =>
+      (state.area === "All" || c.area === state.area) &&
+      (!state.fits || c.hours <= 4)
+    );
+
+    let html = `<div class="rm-wrap">
+      <div class="rm-head">Find your people.</div>
+      <div class="rm-sub">Discover campus communities, explore open roles and make your next move at FLAME.</div>
+      <div class="rm-stats">
+        <div class="rm-stat"><strong>${clubs.length}</strong><span>Active clubs</span></div>
+        <div class="rm-stat"><strong>${clubs.reduce((n,c)=>n+c.roles.length,0)}</strong><span>Open roles</span></div>
+        <div class="rm-stat"><strong>${appliedCount}</strong><span>Applications</span></div>
+      </div>
+      <div class="rm-tabs">
+        <button type="button" class="rm-tab ${state.tab==="clubs"?"active":""}" data-action="lab-clubs-tab" data-tab="clubs">Explore clubs</button>
+        <button type="button" class="rm-tab ${state.tab==="apps"?"active":""}" data-action="lab-clubs-tab" data-tab="apps">My applications (${state.applications.length})</button>
+      </div>`;
+
+    if (state.tab === "clubs") {
+      html += `<div class="small muted">FILTER BY AREA</div>
+        <div class="rm-filters">`;
+      areas.forEach(a => {
+        html += `<button type="button" class="rm-chip ${state.area===a?"active":""}" data-action="lab-clubs-area" data-area="${esc(a)}">${esc(a)}</button>`;
+      });
+      html += `</div>
+        <label class="rm-toggle">
+          <input type="checkbox" data-action="lab-clubs-fits" ${state.fits?"checked":""}>
+          Fits my timetable <span class="rm-muted">(maximum 4 hrs/week)</span>
+        </label>
+        <div class="rm-row" style="margin-bottom:12px">
+          <span class="rm-muted">${visible.length} clubs found</span>
+          <span class="rm-muted">Recruitment board</span>
+        </div>`;
+
+      if (!visible.length) {
+        html += `<div class="rm-empty"><strong>No clubs found</strong>Try another area or switch off the timetable filter.</div>`;
+      }
+
+      visible.forEach(c => {
+        const app = appFor(c.id);
+        const left = daysLeft(c.deadline);
+        const draft = state.drafts[c.id] || {};
+        const isOpen = state.open === c.id;
+        html += `<div class="rm-card">
+          <div class="rm-row">
+            <span class="rm-area">${esc(c.area)}</span>
+            <span class="rm-deadline ${left < 3 ? "rm-urgent" : ""}">${left < 0 ? "Deadline passed" : left === 0 ? "Last day to apply" : (left===1?"1 day left":left + " days left")}</span>
+          </div>
+          <div class="rm-name">${esc(c.name)}</div>
+          <div class="rm-meta">${c.hours} hrs/week &nbsp;·&nbsp; ${esc(c.roles.length)} open positions</div>
+          <div class="rm-roles">${c.roles.map(r=>`<span class="rm-role">${esc(r)}</span>`).join("")}</div>
+          <div class="rm-row">
+            <span class="rm-muted">Deadline: ${esc(c.deadline)}</span>
+            ${app && app.status !== "Withdrawn"
+              ? `<span class="rm-status ${app.status==="Shortlisted"?"short":""}">${esc(app.status)}</span>`
+              : `<button type="button" class="rm-btn" data-action="lab-clubs-apply" data-id="${c.id}">${app?"Apply again":"Apply now"} →</button>`}
+          </div>`;
+
+        if (isOpen) {
+          html += `<div class="rm-form">
+            <div style="font-weight:700;font-size:14px">Your application</div>
+            <label for="rm-role-${c.id}">Choose a role</label>
+            <select id="rm-role-${c.id}" data-action="lab-clubs-role" data-id="${c.id}">
+              ${c.roles.map(r=>`<option value="${esc(r)}" ${draft.role===r?"selected":""}>${esc(r)}</option>`).join("")}
+            </select>
+            <label for="rm-why-${c.id}">Why should we pick you?</label>
+            <textarea id="rm-why-${c.id}" maxlength="400" placeholder="Share a little about your interests and what you bring to the club..." data-action="lab-clubs-why" data-id="${c.id}">${esc(draft.why||"")}</textarea>
+            <div class="rm-row" style="margin-top:10px">
+              <button type="button" class="rm-secondary" data-action="lab-clubs-cancel">Cancel</button>
+              <button type="button" class="rm-btn" data-action="lab-clubs-submit" data-id="${c.id}">Submit application</button>
+            </div>
+          </div>`;
+        }
+        html += `</div>`;
+      });
+    } else {
+      html += `<div class="rm-sub" style="margin-bottom:13px">Track your applications and recruitment updates.</div>`;
+      if (!state.applications.length) {
+        html += `<div class="rm-empty"><strong>Your journey starts here.</strong>You haven't applied to any clubs yet.<br><br><button type="button" class="rm-secondary" data-action="lab-clubs-tab" data-tab="clubs">Explore clubs</button></div>`;
+      } else {
+        state.applications.slice().reverse().forEach(a => {
+          const c = clubs.find(x=>x.id===a.clubId);
+          if (!c) return;
+          const statusClass = a.status==="Shortlisted"?"short":a.status==="Withdrawn"?"withdraw":"";
+          html += `<div class="rm-card">
+            <div class="rm-row">
+              <span class="rm-area">${esc(c.area)}</span>
+              <span class="rm-status ${statusClass}">${esc(a.status==="Shortlisted"?"Shortlisted":a.status)}</span>
+            </div>
+            <div class="rm-name">${esc(c.name)}</div>
+            <div class="rm-meta">Role: ${esc(a.role)}<br>Applicant: Aditya Doshi<br>Programme: MBA PGB1</div>
+            ${a.why?`<div style="background:#FBF6EC;border-radius:8px;padding:10px;margin-top:10px;font-size:12px;color:#5b5247">${esc(a.why)}</div>`:""}
+            ${a.status==="Applied"?`<div class="rm-row" style="margin-top:12px">
+              <span class="rm-muted">Application received</span>
+              <button type="button" class="rm-secondary rm-green" data-action="lab-clubs-shortlist" data-id="${esc(a.clubId)}">Simulate shortlist</button>
+              <button type="button" class="rm-secondary" data-action="lab-clubs-withdraw" data-id="${esc(a.clubId)}">Withdraw</button>
+            </div>`:""}
+            ${a.status==="Shortlisted"?`<div class="rm-muted" style="margin-top:10px">Congratulations! Your application has been shortlisted.</div>`:""}
+            ${a.status==="Withdrawn"?`<div class="rm-muted" style="margin-top:10px">This application has been withdrawn.</div>`:""}
+          </div>`;
+        });
+      }
+    }
+    html += `</div>`;
+    return html;
+  }
+
+  function handleAction(act, btn) {
+    if (!act || act.indexOf(PREFIX) !== 0) return false;
+    const action = act.slice(PREFIX.length);
+    const data = btn.dataset || {};
+    const id = data.id;
+    const club = clubs.find(c=>c.id===id);
+
+    if (action === "tab") {
+      state.tab = data.tab === "apps" ? "apps" : "clubs";
+    } else if (action === "area") {
+      state.area = areas.includes(data.area) ? data.area : "All";
+    } else if (action === "fits") {
+      state.fits = !!btn.checked;
+    } else if (action === "apply") {
+      if (!club || daysLeft(club.deadline) < 0) return true;
+      const existing = appFor(id);
+      if (existing && existing.status !== "Withdrawn") return true;
+      state.open = state.open === id ? null : id;
+      state.drafts[id] = state.drafts[id] || { role: club.roles[0], why: "" };
+    } else if (action === "cancel") {
+      state.open = null;
+    } else if (action === "role") {
+      if (club && club.roles.includes(btn.value)) {
+        state.drafts[id] = state.drafts[id] || {};
+        state.drafts[id].role = btn.value;
+        persist();
+        return true;
+      }
+    } else if (action === "why") {
+      if (club) {
+        state.drafts[id] = state.drafts[id] || {};
+        state.drafts[id].why = String(btn.value || "").slice(0,400);
+        persist();
+        return true;
+      }
+    } else if (action === "submit") {
+      if (!club || daysLeft(club.deadline) < 0) return true;
+      const draft = state.drafts[id] || {};
+      const role = club.roles.includes(draft.role) ? draft.role : club.roles[0];
+      if (appFor(id) && appFor(id).status !== "Withdrawn") return true;
+      state.applications.push({
+        clubId: id,
+        role: role,
+        why: String(draft.why || "").slice(0,400),
+        status: "Applied",
+        submitted: new Date().toISOString()
+      });
+      state.open = null;
+      state.tab = "apps";
+    } else if (action === "withdraw") {
+      const app = appFor(id);
+      if (app && app.status === "Applied") app.status = "Withdrawn";
+    } else if (action === "shortlist") {
+      const app = appFor(id);
+      if (app && app.status === "Applied") app.status = "Shortlisted";
+    } else {
+      return false;
+    }
+
+    persist();
+    if (typeof window.LabsRerender === "function") window.LabsRerender();
+    return true;
+  }
+
+  window.LabsParts[KEY] = {
+    title: "Club Recruitment Board",
+    blurb: "Find clubs that are hiring and apply in one tap",
+    render,
+    handleAction,
+    handleInput: function (el) {
+      return handleAction(el.dataset.action, el);
+    }
+  };
+})();
+
+} catch (e) { console.warn("insights part failed", e); }
+try {
+(function () {
+  window.LabsParts = window.LabsParts || {};
+
+  const KEY = "goals";
+  const COURSES = ["FIN-502", "MKT-510", "OB-521", "STAT-530", "ECO-540", "DM-555"];
+  const STORE = "flame_labs_goals_v1";
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+
+  const today = () => {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
+  const dateOffset = n => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
+  const seed = () => {
+    const log = [];
+    const pattern = [
+      [0, 45, 30], [1, 50], [2, 35, 40], [3, 60],
+      [4, 45, 30], [5, 55], [6, 35, 40], [7, 45],
+      [8, 60, 30], [9, 40], [10, 50, 35], [11, 45],
+      [12, 60, 30], [13, 45, 40]
+    ];
+    pattern.forEach((p, i) => {
+      const courses = [0, 2, 3, 5, 1, 4, 0, 2, 5, 1, 3, 4, 0, 2];
+      log.push({ date: dateOffset(i - 13), course: COURSES[courses[i]], minutes: p[1] });
+      if (p[2]) log.push({ date: dateOffset(i - 13), course: COURSES[(courses[i] + 2) % 6], minutes: p[2] });
+    });
+    return {
+      log,
+      goals: Object.fromEntries(COURSES.map(c => [c, 3])),
+      course: COURSES[0],
+      minutes: "45"
+    };
+  };
+
+  let state;
+  try {
+    const saved = localStorage.getItem(STORE);
+    state = saved ? JSON.parse(saved) : seed();
+    if (!state || !Array.isArray(state.log) || !state.goals) state = seed();
+    COURSES.forEach(c => {
+      if (!Number.isFinite(Number(state.goals[c]))) state.goals[c] = 3;
+    });
+    if (!COURSES.includes(state.course)) state.course = COURSES[0];
+  } catch (e) {
+    state = seed();
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function weeklyLog() {
+    const d = new Date();
+    const day = (d.getDay() + 6) % 7;
+    const monday = new Date(d);
+    monday.setDate(d.getDate() - day);
+    const start = monday.getFullYear() + "-" +
+      String(monday.getMonth() + 1).padStart(2, "0") + "-" +
+      String(monday.getDate()).padStart(2, "0");
+    return state.log.filter(x => x.date >= start && x.date <= today());
+  }
+
+  function courseMinutes(course, log) {
+    return log.filter(x => x.course === course)
+      .reduce((sum, x) => sum + Math.max(0, Number(x.minutes) || 0), 0);
+  }
+
+  function streak() {
+    const days = new Set(state.log.map(x => x.date));
+    let count = 0;
+    for (let i = 0; i < 365; i++) {
+      if (!days.has(dateOffset(-i))) break;
+      count++;
+    }
+    return count;
+  }
+
+  function addSession() {
+    const minutes = Number(state.minutes);
+    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 1440) return;
+    if (!COURSES.includes(state.course)) return;
+    state.log.push({ date: today(), course: state.course, minutes: Math.floor(minutes) });
+    state.minutes = "45";
+    save();
+    window.LabsRerender();
+  }
+
+  function render() {
+    const log = weeklyLog();
+    const total = log.reduce((s, x) => s + (Number(x.minutes) || 0), 0);
+    const days = new Set(state.log.map(x => x.date));
+    const currentStreak = streak();
+    const progress = COURSES.map(c => {
+      const done = courseMinutes(c, log);
+      const goal = Math.max(0, Number(state.goals[c]) || 0);
+      const pct = goal > 0 ? Math.min(100, done / (goal * 60) * 100) : 100;
+      return { c, done, goal, pct };
+    });
+    const behind = progress.filter(x => x.done < x.goal * 60)
+      .sort((a, b) => a.pct - b.pct);
+    const nudge = behind.length
+      ? "A little extra time on " + behind[0].c + " could help you reach this week's goal."
+      : "Wonderful work! All your course goals are on track.";
+
+    if (!document.getElementById("goals-style")) {
+      const style = document.createElement("style");
+      style.id = "goals-style";
+      style.textContent = `
+        .goals-wrap{color:#1F1A14;font-family:inherit;min-width:0}
+        .goals-wrap h2,.goals-wrap h3{font-family:var(--font-serif,Georgia,serif);font-weight:600}
+        .goals-wrap h2{font-size:25px;margin:12px 0 5px}
+        .goals-wrap h3{font-size:18px;margin:0 0 12px}
+        .goals-wrap .ed-card{background:#FFFDF8;border:1px solid #E9DFD0;border-radius:16px;padding:15px;margin:12px 0;min-width:0}
+        .goals-wrap .rowline{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0}
+        .goals-wrap .small{font-size:12px}
+        .goals-wrap .muted{color:#5b5247}
+        .goals-wrap .pill{display:inline-block;padding:5px 10px;border-radius:20px;background:#F3EBDD;color:#5b5247;font-size:12px}
+        .goals-wrap .pill.on{background:#E6F0E9;color:#165C4A}
+        .goals-wrap .tag{font-size:10px;font-weight:700;letter-spacing:.6px}
+        .goals-wrap .tag-sim{display:inline-block;padding:5px 8px;border-radius:5px;background:#F4E8D5;color:#79572D}
+        .goals-wrap button{min-height:40px;cursor:pointer;font:inherit}
+        .goals-wrap .btn-secondary{border:1px solid #E9DFD0;background:#FFFDF8;color:#1F1A14;border-radius:10px;padding:7px 12px}
+        .goals-wrap .chip-btn{border:1px solid #E9DFD0;background:#FFFDF8;color:#1F1A14;border-radius:9px;padding:5px 11px}
+        .goals-wrap .goalbar{height:9px;border-radius:20px;background:#EEE8DC;overflow:hidden;margin:8px 0 5px}
+        .goals-wrap .goalbar>span{display:block;height:100%;background:#1F4FBF;border-radius:20px;transition:width .2s}
+        .goals-wrap .field{width:100%;box-sizing:border-box;border:1px solid #E9DFD0;border-radius:10px;background:#FBF6EC;color:#1F1A14;padding:11px;font:inherit;min-height:42px}
+        .goals-wrap .dot{width:29px;height:29px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F0EADF;color:#8A8174;font-size:11px}
+        .goals-wrap .dot.filled{background:#165C4A;color:white}
+        .goals-wrap .day{text-align:center;flex:1;min-width:0}
+        .goals-wrap .day .dot{margin:0 auto 5px}
+        .goals-wrap .metric{font-family:var(--font-serif,Georgia,serif);font-size:30px;color:#165C4A}
+        .goals-wrap .nudge{background:#F1F4EA;border-radius:11px;padding:12px;color:#365B42;font-size:13px;line-height:1.5}
+        .goals-wrap .action-primary{background:#165C4A;color:white;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+        .goals-wrap .goal-actions{display:flex;gap:6px}
+        .goals-wrap .goal-actions button{min-width:40px}
+        @media(max-width:380px){.goals-wrap .ed-card{padding:12px}.goals-wrap .metric{font-size:26px}}
+      `;
+      document.head.appendChild(style);
+    }
+
+    return `
+      <div class="goals-wrap" style="background:#FBF6EC;padding:2px 0;color:#1F1A14">
+        <div style="margin:13px 0 17px">
+          <div class="small muted">FLAME UNIVERSITY · PUNE</div>
+          <h2>Study Streak & Goals</h2>
+          <div class="small muted">Aditya Doshi · MBA PGB1</div>
+          <p class="muted" style="font-size:13px;line-height:1.5;margin:9px 0 0">Small, consistent study sessions make big academic progress. Keep showing up for yourself.</p>
+        </div>
+
+        <div class="ed-card">
+          <div class="rowline">
+            <div>
+              <div class="small muted">YOUR CURRENT STREAK</div>
+              <div class="metric">${currentStreak} ${currentStreak === 1 ? "day" : "days"}</div>
+            </div>
+            <span class="pill on">Study streak</span>
+          </div>
+          <div class="small muted" style="margin:14px 0 9px">Your last 7 days</div>
+          <div class="rowline" style="gap:5px">
+            ${Array.from({ length: 7 }, (_, i) => {
+              const date = dateOffset(i - 6);
+              const filled = days.has(date);
+              return `<div class="day">
+                <div class="dot ${filled ? "filled" : ""}">${filled ? "" : "·"}</div>
+                <div class="small muted">${new Date(date + "T12:00:00").toLocaleDateString("en-IN", { weekday: "short" })}</div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="ed-card">
+          <div class="rowline">
+            <div>
+              <div class="small muted">THIS WEEK</div>
+              <div class="metric">${(total / 60).toFixed(1)}h</div>
+              <div class="small muted">${total} minutes studied</div>
+            </div>
+            <span class="pill">${log.length} sessions</span>
+          </div>
+        </div>
+
+        <div class="ed-card">
+          <div class="rowline" style="margin-bottom:12px">
+            <h3 style="margin:0">Weekly course goals</h3>
+            <span class="small muted">Hours / week</span>
+          </div>
+          ${progress.map(x => `
+            <div style="margin:15px 0">
+              <div class="rowline">
+                <strong style="font-size:14px">${esc(x.c)}</strong>
+                <span class="small muted">${(x.done / 60).toFixed(1)} / ${x.goal}h</span>
+              </div>
+              <div class="goalbar"><span style="width:${x.pct}%"></span></div>
+              <div class="rowline">
+                <span class="small muted">${Math.round(x.pct)}% complete</span>
+                <div class="goal-actions">
+                  <button type="button" class="chip-btn" data-action="lab-goals-down" data-course="${esc(x.c)}" aria-label="Decrease ${esc(x.c)} goal">−</button>
+                  <button type="button" class="chip-btn" data-action="lab-goals-up" data-course="${esc(x.c)}" aria-label="Increase ${esc(x.c)} goal">+</button>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+          <div class="small muted">Use + and − to adjust each weekly target. Goals range from 0 to 20 hours.</div>
+        </div>
+
+        <div class="ed-card">
+          <h3>Log a study session</h3>
+          <label class="small muted" for="goals-course">Select course</label>
+          <select id="goals-course" class="field" data-action="lab-goals-course" style="margin:6px 0 12px">
+            ${COURSES.map(c => `<option value="${esc(c)}" ${state.course === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+          </select>
+          <label class="small muted" for="goals-minutes">Study duration (minutes)</label>
+          <input id="goals-minutes" class="field" type="number" min="1" max="1440" step="5" value="${esc(state.minutes)}" data-action="lab-goals-minutes" style="margin:6px 0 13px" />
+          <button type="button" class="action-primary" data-action="lab-goals-add" style="width:100%">+ Add study session</button>
+          <div class="small muted" style="margin-top:8px">Log between 1 and 1,440 minutes per session.</div>
+        </div>
+
+        <div class="ed-card">
+          <h3>A little encouragement</h3>
+          <div class="nudge">${esc(nudge)}</div>
+        </div>
+
+        <div class="ed-card">
+          <div class="rowline">
+            <div>
+              <strong style="font-size:14px">Reset demo data</strong>
+              <div class="small muted" style="margin-top:4px">Restore the original sample history and goals.</div>
+            </div>
+            <button type="button" class="btn-secondary" data-action="lab-goals-reset">Reset</button>
+          </div>
+        </div>
+        <div class="small muted" style="text-align:center;padding:8px 0 18px">Your learning journey, one session at a time.</div>
+      </div>
+    `;
+  }
+
+  function handleAction(act, btn) {
+    if (!act || !btn) return false;
+    const action = String(act).replace(/^lab-goals-/, "");
+    const course = btn.dataset.course;
+
+    if (action === "minutes") {
+      state.minutes = btn.value;
+      save();
+      return true;
+    }
+    if (action === "course") {
+      if (COURSES.includes(btn.value)) {
+        state.course = btn.value;
+        save();
+      }
+      return true;
+    }
+    if (action === "add") {
+      addSession();
+      return true;
+    }
+    if (action === "up" || action === "down") {
+      if (!COURSES.includes(course)) return false;
+      const current = Math.max(0, Number(state.goals[course]) || 0);
+      state.goals[course] = Math.min(20, Math.max(0, current + (action === "up" ? 1 : -1)));
+      save();
+      window.LabsRerender();
+      return true;
+    }
+    if (action === "reset") {
+      state = seed();
+      save();
+      window.LabsRerender();
+      return true;
+    }
+    return false;
+  }
+
+  window.LabsParts[KEY] = {
+    title: "Study Streak and Goals",
+    blurb: "Set weekly study goals and keep a streak",
+    render,
+    handleAction,
+    handleInput: function (el) {
+      if (!el || !el.dataset || !el.dataset.action) return false;
+      return handleAction(el.dataset.action, el);
+    }
+  };
+})();
+
+} catch (e) { console.warn("insights part failed", e); }
+try {
+(function () {
+  "use strict";
+
+  window.LabsParts = window.LabsParts || {};
+
+  const KEY = "cafe";
+  const STORAGE = "flame-cafe-ratings-v1";
+  const venues = ["Main Mess", "Cafe Brew", "Juice Counter", "Late Night Snacks"];
+
+  const seed = [
+    { id: "m1", name: "Paneer Butter Masala", venue: "Main Mess", avg: 4.5, count: 42, price: 95, tag: "Veg" },
+    { id: "m2", name: "Dal Khichdi", venue: "Main Mess", avg: 4.1, count: 31, price: 65, tag: "Jain option" },
+    { id: "m3", name: "Chole Bhature", venue: "Main Mess", avg: 4.7, count: 56, price: 85, tag: "Spicy" },
+    { id: "m4", name: "Veg Pulao", venue: "Main Mess", avg: 3.9, count: 24, price: 70, tag: "Veg" },
+    { id: "c1", name: "Grilled Veg Sandwich", venue: "Cafe Brew", avg: 4.4, count: 38, price: 90, tag: "Veg" },
+    { id: "c2", name: "Cold Coffee", venue: "Cafe Brew", avg: 4.8, count: 63, price: 110, tag: "Veg" },
+    { id: "j1", name: "Watermelon Cooler", venue: "Juice Counter", avg: 4.6, count: 29, price: 55, tag: "Veg" },
+    { id: "j2", name: "Mango Smoothie", venue: "Juice Counter", avg: 4.2, count: 22, price: 85, tag: "Veg" },
+    { id: "l1", name: "Masala Maggi", venue: "Late Night Snacks", avg: 4.3, count: 45, price: 50, tag: "Spicy" },
+    { id: "l2", name: "Cheese Garlic Toast", venue: "Late Night Snacks", avg: 4.5, count: 34, price: 75, tag: "Veg" }
+  ];
+
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  let state = {
+    items: seed.map(x => ({ ...x })),
+    mine: {},
+    sort: "top",
+    venue: "All",
+    active: "",
+    draft: { stars: 5, comment: "" }
+  };
+
+  try {
+    const saved = localStorage.getItem(STORAGE);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && Array.isArray(parsed.items) && parsed.mine) {
+        state = { ...state, ...parsed };
+      }
+    }
+  } catch (_) {}
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function styles() {
+    if (document.getElementById("cafe-lab-styles")) return;
+    const s = document.createElement("style");
+    s.id = "cafe-lab-styles";
+    s.textContent = `
+      .cafe-lab{color:#1F1A14;background:#FBF6EC;font-family:inherit;width:100%;box-sizing:border-box}
+      .cafe-lab *{box-sizing:border-box}
+      .cafe-lab h2,.cafe-lab h3{font-family:var(--font-serif,Georgia,serif);margin:0}
+      .cafe-lab .ed-card{background:#FFFDF8;border:1px solid #E9DFD0;border-radius:15px;padding:14px;margin:10px 0}
+      .cafe-lab .rowline{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+      .cafe-lab .small{font-size:12px}
+      .cafe-lab .muted{color:#5b5247}
+      .cafe-lab .pill{border:1px solid #E9DFD0;background:#FFFDF8;border-radius:30px;padding:5px 10px;font-size:11px;display:inline-block}
+      .cafe-lab .pill.on{background:#EAF0FC;border-color:#1F4FBF;color:#1F4FBF}
+      .cafe-lab .tag{font-size:10px;padding:4px 8px;border-radius:20px;background:#F5EEE2;color:#5b5247;display:inline-block}
+      .cafe-lab .tag-sim{background:#FCE9E9;color:#C8102E;font-weight:700;letter-spacing:.5px}
+      .cafe-lab button{font:inherit;cursor:pointer;min-height:40px}
+      .cafe-lab .btn-secondary{background:#FFFDF8;border:1px solid #E9DFD0;color:#1F1A14;border-radius:10px;padding:8px 12px}
+      .cafe-lab .chip-btn{background:#FFFDF8;border:1px solid #E9DFD0;color:#5b5247;border-radius:22px;padding:7px 12px;font-size:12px;min-height:36px}
+      .cafe-lab .chip-btn.on{background:#1F4FBF;color:white;border-color:#1F4FBF}
+      .cafe-lab .primary{background:#C8102E;color:white;border:0;border-radius:10px;padding:10px 16px;font-weight:650}
+      .cafe-lab .stars{display:flex;gap:5px;flex-wrap:wrap}
+      .cafe-lab .star{border:0;background:transparent;color:#C7BDAF;font-size:27px;padding:2px;min-width:35px;min-height:40px}
+      .cafe-lab .star.selected{color:#D99A20}
+      .cafe-lab input{width:100%;border:1px solid #E9DFD0;border-radius:9px;padding:11px;background:#FFFDF8;color:#1F1A14;font:inherit;min-height:42px}
+      .cafe-lab .price{color:#165C4A;font-weight:700}
+      .cafe-lab .pick{border-color:#E7C9A4;background:#FFF9ED}
+      .cafe-lab .empty{text-align:center;padding:24px 12px;color:#5b5247}
+      .cafe-lab .filters{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+      .cafe-lab .rating{color:#B47C12;font-weight:700}
+      .cafe-lab .metric{background:#F7F0E5;border-radius:10px;padding:10px;flex:1;min-width:0}
+    `;
+    document.head.appendChild(s);
+  }
+
+  function render() {
+    styles();
+
+    const items = state.items.filter(x =>
+      state.venue === "All" || x.venue === state.venue
+    );
+
+    const sorted = [...items].sort((a, b) => {
+      if (state.sort === "cheap") return a.price - b.price || b.avg - a.avg;
+      if (state.sort === "popular") return b.count - a.count || b.avg - a.avg;
+      return b.avg - a.avg || b.count - a.count;
+    });
+
+    const best = [...state.items].sort((a, b) =>
+      b.avg - a.avg || b.count - a.count
+    )[0];
+
+    const myCount = Object.keys(state.mine).length;
+
+    const button = (label, action, extra = "", cls = "btn-secondary") =>
+      `<button type="button" class="${cls}" data-action="lab-cafe-${action}" ${extra}>${label}</button>`;
+
+    const chips = (values, current, action) =>
+      `<div class="filters">${values.map(v =>
+        `<button type="button" class="chip-btn ${v === current ? "on" : ""}" data-action="lab-cafe-${action}" data-value="${esc(v)}">${esc(v)}</button>`
+      ).join("")}</div>`;
+
+    const itemCard = x => {
+      const mine = state.mine[x.id];
+      const active = state.active === x.id;
+      return `
+        <div class="ed-card">
+          <div class="rowline">
+            <span class="tag">${esc(x.venue)}</span>
+            <span class="tag">${esc(x.tag)}</span>
+          </div>
+          <div style="margin-top:10px" class="rowline">
+            <h3 style="font-size:17px">${esc(x.name)}</h3>
+            <span class="price">₹${Number(x.price) || 0}</span>
+          </div>
+          <div class="rowline" style="margin-top:8px">
+            <span class="rating">★ ${Number(x.avg).toFixed(1)} <span class="small muted">(${Number(x.count) || 0} ratings)</span></span>
+            ${button(mine ? "Edit rating" : "Rate this", "edit", `data-id="${esc(x.id)}"`)}
+          </div>
+          ${mine ? `<div class="small muted" style="margin-top:7px">Your rating: ${mine.stars} ★${mine.comment ? " · " + esc(mine.comment) : ""}</div>` : ""}
+          ${active ? `
+            <div style="border-top:1px solid #E9DFD0;margin-top:12px;padding-top:12px">
+              <div style="font-weight:650;font-size:13px;margin-bottom:7px">Your rating</div>
+              <div class="stars">
+                ${[1,2,3,4,5].map(n =>
+                  `<button type="button" class="star ${n <= state.draft.stars ? "selected" : ""}" aria-label="Rate ${n} out of 5 stars" data-action="lab-cafe-star" data-value="${n}">${n <= state.draft.stars ? "★" : "☆"}</button>`
+                ).join("")}
+              </div>
+              <label class="small muted" for="cafe-comment-${esc(x.id)}">Optional comment (max 120 characters)</label>
+              <input id="cafe-comment-${esc(x.id)}" maxlength="120" placeholder="Share a quick thought..." value="${esc(state.draft.comment)}" data-action="lab-cafe-comment" />
+              <div class="rowline" style="margin-top:10px">
+                ${button("Submit rating", "submit", "", "primary")}
+                ${button("Cancel", "cancel")}
+              </div>
+            </div>` : ""}
+        </div>`;
+    };
+
+    return `
+      <div class="cafe-lab">
+        <div class="rowline" style="margin-bottom:12px">
+          <div>
+            <h2 style="font-size:25px;margin-top:8px">Mess & Cafe Ratings</h2>
+            <div class="small muted">FLAME University · Pune</div>
+          </div>
+          <span class="pill on">MBA PGB1</span>
+        </div>
+
+        <div class="ed-card">
+          <div class="rowline">
+            <div class="small muted">STUDENT PROFILE</div>
+            <span class="pill">Campus community</span>
+          </div>
+          <h3 style="font-size:19px;margin-top:7px">Aditya Doshi</h3>
+          <div class="small muted">Your campus food guide starts here.</div>
+          <div class="rowline" style="margin-top:13px">
+            <div class="metric">
+              <div class="small muted">Your ratings</div>
+              <div style="font-size:23px;font-weight:750">${myCount}</div>
+            </div>
+            <div class="metric">
+              <div class="small muted">Menu items</div>
+              <div style="font-size:23px;font-weight:750">${state.items.length}</div>
+            </div>
+            <div class="metric">
+              <div class="small muted">Venues</div>
+              <div style="font-size:23px;font-weight:750">${venues.length}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ed-card pick">
+          <div class="rowline">
+            <span class="pill on">TODAY'S BEST PICK</span>
+            <span class="rating">★ ${Number(best.avg).toFixed(1)}</span>
+          </div>
+          <h3 style="font-size:21px;margin-top:10px">${esc(best.name)}</h3>
+          <div class="small muted" style="margin-top:4px">${esc(best.venue)} · ${esc(best.tag)}</div>
+          <div class="rowline" style="margin-top:12px">
+            <span class="price">₹${Number(best.price) || 0}</span>
+            <span class="small muted">${Number(best.count) || 0} community ratings</span>
+          </div>
+        </div>
+
+        <h3 style="font-size:19px;margin:18px 0 7px">Explore the menu</h3>
+        <div class="small muted">Filter by your favourite campus spot.</div>
+        ${chips(["All", ...venues], state.venue, "venue")}
+
+        <div class="rowline" style="margin-top:16px">
+          <h3 style="font-size:17px">Food leaderboard</h3>
+          <span class="small muted">${sorted.length} items</span>
+        </div>
+        ${chips([
+          {v:"top", t:"Top rated"},
+          {v:"cheap", t:"Cheapest"},
+          {v:"popular", t:"Most rated"}
+        ].map(x => x.v + "|" + x.t), state.sort, "sort").replace(/\|/g, "|")}
+        ${sorted.length ? sorted.map(itemCard).join("") :
+          `<div class="ed-card empty">No menu items in this venue yet.</div>`}
+        <div class="small muted" style="text-align:center;padding:14px 4px">
+          Demo data only · Ratings are stored locally on this device.
+        </div>
+      </div>`;
+  }
+
+  function handleAction(act, btn) {
+    if (!act || !btn || !act.startsWith("lab-cafe-")) return false;
+    const action = act.slice(9);
+    const d = btn.dataset || {};
+
+    if (action === "venue") {
+      state.venue = venues.includes(d.value) ? d.value : "All";
+      state.active = "";
+    } else if (action === "sort") {
+      state.sort = ["top", "cheap", "popular"].includes(d.value) ? d.value : "top";
+    } else if (action === "edit") {
+      const item = state.items.find(x => x.id === d.id);
+      if (!item) return true;
+      state.active = item.id;
+      const mine = state.mine[item.id];
+      state.draft = mine
+        ? { stars: mine.stars, comment: mine.comment || "" }
+        : { stars: 5, comment: "" };
+    } else if (action === "star") {
+      state.draft.stars = Math.max(1, Math.min(5, Number(d.value) || 5));
+    } else if (action === "comment") {
+      state.draft.comment = String(btn.value || "").slice(0, 120);
+      return true;
+    } else if (action === "cancel") {
+      state.active = "";
+      state.draft = { stars: 5, comment: "" };
+    } else if (action === "submit") {
+      const item = state.items.find(x => x.id === state.active);
+      if (!item) return true;
+      const stars = Math.max(1, Math.min(5, Number(state.draft.stars) || 5));
+      const old = state.mine[item.id];
+      if (old) {
+        item.avg = (item.avg * item.count - old.stars + stars) / Math.max(1, item.count);
+      } else {
+        item.avg = (item.avg * item.count + stars) / (item.count + 1);
+        item.count++;
+      }
+      item.avg = Math.max(1, Math.min(5, item.avg));
+      state.mine[item.id] = {
+        stars,
+        comment: String(state.draft.comment || "").slice(0, 120)
+      };
+      state.active = "";
+      state.draft = { stars: 5, comment: "" };
+      save();
+    } else {
+      return false;
+    }
+
+    save();
+    if (typeof window.LabsRerender === "function") window.LabsRerender();
+    return true;
+  }
+
+  window.LabsParts[KEY] = {
+    title: "Mess and Cafe Ratings",
+    blurb: "Rate meals and see what is worth queueing for",
+    render,
+    handleAction,
+    handleInput: function (el) {
+      if (el && el.dataset && el.dataset.action === "lab-cafe-comment") {
+        state.draft.comment = String(el.value || "").slice(0, 120);
+        return true;
+      }
+      return false;
+    }
+  };
+})();
+
+} catch (e) { console.warn("insights part failed", e); }
+try {
+(function () {
+  "use strict";
+
+  window.LabsParts = window.LabsParts || {};
+
+  const KEY = "ride";
+  const DESTS = ["All", "Pune Station", "Airport", "Koregaon Park", "Hinjewadi", "Viman Nagar"];
+  const STORE = "flame_ride_board_v1";
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const money = n => "₹" + Math.round(Number(n) || 0);
+  const pad = n => String(n).padStart(2, "0");
+  const dateAt = h => {
+    const d = new Date(Date.now() + h * 3600000);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  };
+  const fmt = s => {
+    const d = new Date(s);
+    if (isNaN(d.getTime())) return "Time unavailable";
+    const today = new Date();
+    const tomorrow = new Date();
+    tomorrow.setDate(today.getDate() + 1);
+    const day = d.toDateString() === today.toDateString() ? "Today" :
+      d.toDateString() === tomorrow.toDateString() ? "Tomorrow" :
+      d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+    return day + " · " + d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  };
+  const makeRide = (id, driver, to, hours, seats, fare) => ({
+    id, driver, to, time: dateAt(hours), seats, total: seats, fare, mine: false
+  });
+
+  const initial = () => ({
+    rides: [
+      makeRide(1, "Rohan M.", "Pune Station", 1, 3, 450),
+      makeRide(2, "Aarav K.", "Airport", 4, 2, 1100),
+      makeRide(3, "Ishita P.", "Koregaon Park", 7, 3, 300),
+      makeRide(4, "Kabir S.", "Hinjewadi", 25, 2, 750),
+      makeRide(5, "Meera R.", "Viman Nagar", 36, 3, 550),
+      makeRide(6, "Dev A.", "Pune Station", 55, 2, 400)
+    ],
+    joined: {},
+    tab: "board",
+    filter: "All",
+    period: "week",
+    form: { to: "Pune Station", hours: "4", seats: "2", fare: "600" },
+    notice: ""
+  });
+
+  let state = initial();
+
+  try {
+    const saved = localStorage.getItem(STORE);
+    if (saved) {
+      const data = JSON.parse(saved);
+      if (data && Array.isArray(data.rides) && data.joined) {
+        state = Object.assign(initial(), data);
+        state.rides = data.rides;
+      }
+    }
+  } catch (_) {}
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function injectStyle() {
+    if (document.getElementById("ride-board-style")) return;
+    const style = document.createElement("style");
+    style.id = "ride-board-style";
+    style.textContent = `
+      .rm-wrap{color:#1F1A14;background:#FBF6EC;padding:14px;box-sizing:border-box;width:100%;font-family:inherit}
+      .rm-wrap *{box-sizing:border-box}
+      .rm-wrap h2,.rm-wrap h3{font-family:var(--font-serif,Georgia,serif);margin:8px 0}
+      .rm-wrap h2{font-size:26px;line-height:1.2}
+      .rm-wrap h3{font-size:18px}
+      .rm-wrap .ed-card{background:#FFFDF8;border:1px solid #E9DFD0;border-radius:15px;padding:14px;margin:11px 0}
+      .rm-wrap .rowline{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+      .rm-wrap .small{font-size:12px}
+      .rm-wrap .muted{color:#5b5247}
+      .rm-wrap .tag{display:inline-block;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:800;letter-spacing:.5px}
+      .rm-wrap .tag-sim{background:#f8e9e5;color:#C8102E}
+      .rm-wrap .pill{display:inline-flex;padding:6px 10px;border:1px solid #E9DFD0;border-radius:20px;background:#FFFDF8;color:#5b5247;font-size:12px}
+      .rm-wrap .pill.on{background:#e9edf9;color:#1F4FBF;border-color:#1F4FBF}
+      .rm-wrap button{font:inherit;cursor:pointer;min-height:40px}
+      .rm-wrap .chip-btn{border:1px solid #E9DFD0;background:#FFFDF8;color:#5b5247;border-radius:22px;padding:7px 12px;font-size:12px;white-space:nowrap}
+      .rm-wrap .chip-btn.on{background:#e9edf9;border-color:#1F4FBF;color:#1F4FBF}
+      .rm-wrap .btn-secondary{border:1px solid #1F4FBF;color:#1F4FBF;background:#FFFDF8;border-radius:10px;padding:9px 13px;font-weight:700}
+      .rm-wrap .primary{border:0;background:#165C4A;color:white;border-radius:10px;padding:10px 16px;font-weight:700}
+      .rm-wrap .danger{color:#C8102E;border-color:#C8102E}
+      .rm-wrap button:disabled{opacity:.45;cursor:default}
+      .rm-wrap .rm-filters{display:flex;gap:7px;overflow-x:auto;padding:5px 0 9px}
+      .rm-wrap .rm-field{display:block;margin:12px 0;font-size:13px;font-weight:700}
+      .rm-wrap select,.rm-wrap input[type=range]{display:block;width:100%;margin-top:7px;min-height:42px;border:1px solid #E9DFD0;border-radius:9px;padding:8px;background:#FFFDF8;color:#1F1A14;font:inherit}
+      .rm-wrap input[type=range]{padding:8px}
+      .rm-wrap .rm-stat{font-size:13px;color:#5b5247}
+      .rm-wrap .rm-warning{color:#C8102E;background:#fff0ed;border-radius:8px;padding:8px 10px;font-size:12px;margin-top:10px}
+      .rm-wrap .rm-price{font-size:20px;font-weight:800;color:#165C4A}
+      .rm-wrap .rm-empty{text-align:center;padding:25px 10px;color:#5b5247}
+      .rm-wrap .rm-tabs{display:flex;gap:8px;margin:15px 0}
+      .rm-wrap .rm-tabs button{flex:1}
+      .rm-wrap .rm-notice{padding:10px;border-radius:9px;background:#e8f2ec;color:#165C4A;font-size:13px;margin:10px 0}
+      .rm-wrap .rm-footer{font-size:11px;color:#5b5247;text-align:center;margin:18px 0 4px}
+    `;
+    document.head.appendChild(style);
+  }
+
+  function card(r) {
+    const joined = !!state.joined[r.id];
+    const d = new Date(r.time);
+    const diff = d.getTime() - Date.now();
+    const soon = diff >= 0 && diff <= 7200000;
+    const expired = diff < 0;
+    const perHead = Math.ceil(r.fare / (r.total + 1));
+    const canJoin = !joined && r.seats > 0 && !expired;
+    return `
+      <div class="ed-card">
+        <div class="rowline">
+          <span class="pill">${esc(r.to)}</span>
+          <span class="small muted">${esc(fmt(r.time))}</span>
+        </div>
+        <h3>${esc(r.to)} ride</h3>
+        <div class="rowline">
+          <div>
+            <div style="font-weight:700">${esc(r.driver)}</div>
+            <div class="small muted">FLAME student · Ride poster</div>
+          </div>
+          <div style="text-align:right">
+            <div class="rm-price">${money(perHead)}</div>
+            <div class="small muted">per person</div>
+          </div>
+        </div>
+        <div class="rowline" style="margin-top:13px">
+          <span class="rm-stat">${r.seats} seat${r.seats === 1 ? "" : "s"} left</span>
+          <span class="rm-stat">Total fare: ${money(r.fare)}</span>
+        </div>
+        ${soon ? '<div class="rm-warning">Leaving within 2 hours. Be ready!</div>' : ""}
+        ${expired ? '<div class="rm-warning">This departure time has passed.</div>' : ""}
+        ${joined ? `
+          <div class="rm-notice">
+            You're on this ride! Split: <b>${money(perHead)}</b> per person.
+            <br>Confirmation: <b>${esc(state.joined[r.id])}</b>
+          </div>
+          <button type="button" class="btn-secondary danger" data-action="lab-ride-leave" data-id="${r.id}">Leave ride</button>
+        ` : `
+          <div style="margin-top:12px">
+            <button type="button" class="primary" data-action="lab-ride-join" data-id="${r.id}" ${canJoin ? "" : "disabled"}>
+              ${r.seats === 0 ? "Fully booked" : expired ? "Departure passed" : "Join ride"}
+            </button>
+          </div>
+        `}
+      </div>`;
+  }
+
+  function render() {
+    injectStyle();
+    const now = Date.now();
+    const rides = state.rides.filter(r => {
+      if (state.tab === "mine") return !!state.joined[r.id] || r.mine;
+      const t = new Date(r.time).getTime();
+      if (!Number.isFinite(t) || t < now) return false;
+      if (state.period === "today") {
+        return new Date(r.time).toDateString() === new Date().toDateString();
+      }
+      return t <= now + 7 * 86400000;
+    }).filter(r => state.tab === "mine" || state.filter === "All" || r.to === state.filter)
+      .sort((a, b) => new Date(a.time) - new Date(b.time));
+
+    const filters = DESTS.map(d => `
+      <button type="button" class="chip-btn ${state.filter === d ? "on" : ""}"
+        data-action="lab-ride-filter" data-filter="${esc(d)}">${esc(d)}</button>`).join("");
+
+    const form = `
+      <div class="ed-card">
+        <h3>Post a ride</h3>
+        <p class="small muted">Heading somewhere? Invite classmates and share the fare.</p>
+        <label class="rm-field">Destination
+          <select data-action="lab-ride-form-to">
+            ${DESTS.slice(1).map(d => `<option ${state.form.to === d ? "selected" : ""} value="${esc(d)}">${esc(d)}</option>`).join("")}
+          </select>
+        </label>
+        <label class="rm-field">Departure
+          <select data-action="lab-ride-form-hours">
+            ${[1,2,4,6,8,12,24,36,48,72].map(h => `<option value="${h}" ${String(h) === state.form.hours ? "selected" : ""}>${h < 24 ? "In " + h + " hours" : "In " + h / 24 + " day(s)"}</option>`).join("")}
+          </select>
+        </label>
+        <label class="rm-field">Available seats: <b>${esc(state.form.seats)}</b>
+          <input type="range" min="1" max="4" step="1" value="${esc(state.form.seats)}" data-action="lab-ride-form-seats">
+        </label>
+        <label class="rm-field">Total fare (₹): <b>${esc(state.form.fare)}</b>
+          <input type="range" min="200" max="2000" step="50" value="${esc(state.form.fare)}" data-action="lab-ride-form-fare">
+        </label>
+        <div class="rm-notice">Estimated split: <b>${money(Number(state.form.fare) / (Number(state.form.seats) + 1))}</b> per person, including driver.</div>
+        <button type="button" class="primary" data-action="lab-ride-post" style="width:100%">Post ride</button>
+      </div>`;
+
+    return `
+      <div class="rm-wrap">
+        <div class="rowline">
+          <span class="pill">FLAME University · Pune</span>
+        </div>
+        <h2>Ride Share Board</h2>
+        <p class="muted small">Find classmates going your way and split the fare.</p>
+        <div class="ed-card" style="background:#f0eee4">
+          <div class="small muted">WELCOME BACK</div>
+          <div style="font-family:var(--font-serif,Georgia,serif);font-size:20px;margin:5px 0">Aditya Doshi</div>
+          <div class="small muted">MBA PGB1 · Your campus commute hub</div>
+        </div>
+        ${state.notice ? `<div class="rm-notice">${esc(state.notice)}</div>` : ""}
+        <div class="rm-tabs">
+          <button type="button" class="${state.tab === "board" ? "primary" : "btn-secondary"}" data-action="lab-ride-tab" data-tab="board">Find rides</button>
+          <button type="button" class="${state.tab === "mine" ? "primary" : "btn-secondary"}" data-action="lab-ride-tab" data-tab="mine">My rides (${Object.keys(state.joined).length})</button>
+        </div>
+        ${state.tab === "board" ? `
+          <div class="rowline">
+            <h3>Upcoming rides</h3>
+            <span class="small muted">${rides.length} available</span>
+          </div>
+          <div class="rowline" style="margin:7px 0">
+            <button type="button" class="chip-btn ${state.period === "today" ? "on" : ""}" data-action="lab-ride-period" data-period="today">Today</button>
+            <button type="button" class="chip-btn ${state.period === "week" ? "on" : ""}" data-action="lab-ride-period" data-period="week">This week</button>
+          </div>
+          <div class="rm-filters">${filters}</div>
+        ` : `<h3>My rides</h3><p class="small muted">Rides you've joined or posted.</p>`}
+        ${rides.length ? rides.map(card).join("") : `
+          <div class="ed-card rm-empty">
+            <div style="font-size:27px"></div>
+            <h3>No rides found</h3>
+            <p class="small">Try another destination or time period, or post a ride to get started.</p>
+          </div>`}
+        ${state.tab === "board" ? form : ""}
+        <div class="rm-footer">Demo experience · All rides, fares and confirmations are sample data.</div>
+      </div>`;
+  }
+
+  function handleAction(act, btn) {
+    if (!act || act.indexOf("lab-ride-") !== 0) return false;
+    const ds = btn && btn.dataset ? btn.dataset : {};
+    const action = act.slice(9);
+    state.notice = "";
+
+    if (action === "form-to") state.form.to = btn.value;
+    else if (action === "form-hours") state.form.hours = btn.value;
+    else if (action === "form-seats") state.form.seats = String(Math.max(1, Math.min(4, Number(btn.value) || 1)));
+    else if (action === "form-fare") state.form.fare = String(Math.max(200, Math.min(2000, Number(btn.value) || 200)));
+    else if (action === "filter") state.filter = DESTS.includes(ds.filter) ? ds.filter : "All";
+    else if (action === "period") state.period = ds.period === "today" ? "today" : "week";
+    else if (action === "tab") state.tab = ds.tab === "mine" ? "mine" : "board";
+    else if (action === "join") {
+      const r = state.rides.find(x => String(x.id) === String(ds.id));
+      if (!r || r.seats <= 0 || new Date(r.time).getTime() <= Date.now() || state.joined[r.id]) {
+        state.notice = "Sorry, this ride is no longer available.";
+      } else {
+        r.seats--;
+        const code = "FL" + Math.random().toString(36).slice(2, 6).toUpperCase();
+        state.joined[r.id] = code;
+        state.notice = "Ride joined successfully! Confirmation " + code + ". Your estimated share is " + money(r.fare / (r.total + 1)) + ".";
+      }
+    } else if (action === "leave") {
+      const r = state.rides.find(x => String(x.id) === String(ds.id));
+      if (!r || !state.joined[r.id]) return false;
+      r.seats = Math.min(r.total, r.seats + 1);
+      delete state.joined[r.id];
+      state.notice = "You've left the ride. Your seat is available again.";
+    } else if (action === "post") {
+      const seats = Math.max(1, Math.min(4, Number(state.form.seats) || 1));
+      const fare = Math.max(200, Math.min(2000, Number(state.form.fare) || 200));
+      const hours = Math.max(1, Math.min(72, Number(state.form.hours) || 4));
+      if (!DESTS.includes(state.form.to) || state.form.to === "All") return false;
+      const id = Math.max(0, ...state.rides.map(r => Number(r.id) || 0)) + 1;
+      state.rides.push({
+        id, driver: "Aditya Doshi", to: state.form.to,
+        time: dateAt(hours), seats, total: seats, fare, mine: true
+      });
+      state.tab = "mine";
+      state.joined[id] = "FL" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      state.notice = "Your ride has been posted! You're listed as the ride organiser.";
+    } else return false;
+
+    save();
+    if (typeof window.LabsRerender === "function") window.LabsRerender();
+    return true;
+  }
+
+  window.LabsParts[KEY] = {
+    title: "Ride Share Board",
+    blurb: "Find classmates going your way and split the fare",
+    render,
+    handleAction,
+    handleInput: function (el) {
+      if (el && el.dataset && el.dataset.action) return handleAction(el.dataset.action, el);
+      return false;
+    }
+  };
+})();
+
+} catch (e) { console.warn("insights part failed", e); }
+try {
+(function () {
+  "use strict";
+
+  window.LabsParts = window.LabsParts || {};
+
+  const KEY = "mentor";
+  const STORE = "flame_mentor_demo_v1";
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() + i + 1);
+    return d;
+  });
+  const dateLabel = d => d.toLocaleDateString("en-IN", {
+    weekday: "short", day: "numeric", month: "short"
+  });
+
+  const people = [
+    { id: 1, name: "Neha Rao", industry: "Consulting", company: "Apex Strategy", year: 2020, topics: ["Case Interviews", "Career Switch", "Strategy"], slots: [0, 1, 3] },
+    { id: 2, name: "Kabir Shah", industry: "FMCG", company: "Northstar Consumer", year: 2019, topics: ["Brand Management", "Leadership", "Sales"], slots: [1, 2, 4] },
+    { id: 3, name: "Mira Kapoor", industry: "Finance", company: "Summit Capital", year: 2021, topics: ["Investment Banking", "Financial Modelling", "Careers"], slots: [0, 2, 5] },
+    { id: 4, name: "Arjun Mehta", industry: "Tech", company: "Pixel Labs", year: 2018, topics: ["Product Management", "Startups", "Technology"], slots: [2, 3, 6] },
+    { id: 5, name: "Tara Sen", industry: "Marketing", company: "Brightside Media", year: 2022, topics: ["Digital Marketing", "Brand Strategy", "Networking"], slots: [0, 4, 6] },
+    { id: 6, name: "Rohan Iyer", industry: "Consulting", company: "Vertex Advisory", year: 2020, topics: ["Consulting Careers", "Case Interviews", "MBA Life"], slots: [1, 3, 5] }
+  ];
+
+  const times = ["10:00 AM", "11:30 AM", "2:00 PM", "3:30 PM", "4:30 PM"];
+  const allSlots = p => p.slots.map((n, i) => ({
+    value: `${days[n].toISOString().slice(0, 10)}|${times[(p.id + i) % times.length]}`,
+    label: `${dateLabel(days[n])}, ${times[(p.id + i) % times.length]}`
+  }));
+
+  function initial() {
+    return {
+      tab: "discover",
+      filter: "All",
+      search: "",
+      selected: null,
+      slot: "",
+      note: "",
+      chats: [],
+      checks: {}
+    };
+  }
+
+  let state = initial();
+
+  function load() {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORE));
+      if (v && Array.isArray(v.chats)) {
+        state.chats = v.chats;
+        state.checks = v.checks || {};
+      }
+    } catch (_) {}
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({
+        chats: state.chats,
+        checks: state.checks
+      }));
+    } catch (_) {}
+  }
+
+  load();
+
+  if (!document.getElementById("mentor-styles")) {
+    const style = document.createElement("style");
+    style.id = "mentor-styles";
+    style.textContent = `
+      .mentor-wrap{color:#1F1A14;background:#FBF6EC;padding:2px 0 20px;font-size:14px;line-height:1.45}
+      .mentor-wrap h2,.mentor-wrap h3{font-family:var(--font-serif,Georgia,serif);margin:0 0 7px;color:#1F1A14}
+      .mentor-wrap h2{font-size:24px}.mentor-wrap h3{font-size:19px}
+      .mentor-wrap .ed-card{background:#FFFDF8;border:1px solid #E9DFD0;border-radius:15px;padding:14px;margin:11px 0}
+      .mentor-wrap .rowline{display:flex;align-items:center;justify-content:space-between;gap:9px}
+      .mentor-wrap .small{font-size:12px}.mentor-wrap .muted{color:#5b5247}
+      .mentor-wrap .pill{display:inline-block;border:1px solid #E9DFD0;border-radius:30px;padding:4px 9px;font-size:11px;color:#5b5247}
+      .mentor-wrap .pill.on{background:#e9f0ff;border-color:#1F4FBF;color:#1F4FBF}
+      .mentor-wrap .tag{font-size:10px;letter-spacing:.5px;border-radius:5px;padding:4px 7px}
+      .mentor-wrap .tag-sim{background:#fce9e8;color:#C8102E}
+      .mentor-wrap button{font:inherit;cursor:pointer;min-height:40px}
+      .mentor-wrap .btn-secondary{background:#FFFDF8;border:1px solid #E9DFD0;border-radius:9px;padding:8px 12px;color:#1F1A14}
+      .mentor-wrap .primary{background:#1F4FBF;color:white;border:0;border-radius:9px;padding:9px 14px}
+      .mentor-wrap .chip-btn{border:1px solid #E9DFD0;background:#FFFDF8;border-radius:30px;padding:7px 12px;min-height:34px;color:#5b5247;font-size:12px}
+      .mentor-wrap .chip-btn.on{background:#e9f0ff;border-color:#1F4FBF;color:#1F4FBF}
+      .mentor-wrap input,.mentor-wrap select,.mentor-wrap textarea{box-sizing:border-box;width:100%;max-width:100%;background:#FFFDF8;color:#1F1A14;border:1px solid #E9DFD0;border-radius:9px;padding:10px;font:inherit;margin:5px 0 10px}
+      .mentor-wrap textarea{min-height:70px;resize:vertical}
+      .mentor-wrap .topics{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+      .mentor-wrap .avatar{width:42px;height:42px;border-radius:50%;background:#f7e7dc;color:#C8102E;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+      .mentor-wrap .filters{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+      .mentor-wrap .section-gap{margin-top:15px}
+      .mentor-wrap .checkline{display:flex;align-items:flex-start;gap:9px;margin:10px 0}
+      .mentor-wrap .checkline input{width:17px;height:17px;margin:2px 0;flex-shrink:0;accent-color:#165C4A}
+      .mentor-wrap .tabrow{display:flex;gap:8px;margin:13px 0}
+      .mentor-wrap .tabrow button{flex:1}
+      .mentor-wrap .empty{text-align:center;padding:25px 12px}
+      .mentor-wrap .note{background:#f5f0e6;border-radius:9px;padding:10px;margin:9px 0}
+      .mentor-wrap .green{color:#165C4A}.mentor-wrap .red{color:#C8102E}
+    `;
+    document.head.appendChild(style);
+  }
+
+  function button(action, label, cls, extra) {
+    return `<button type="button" class="${cls || "btn-secondary"}" data-action="lab-mentor-${action}" ${extra || ""}>${label}</button>`;
+  }
+
+  function tabs() {
+    return `<div class="tabrow">
+      ${button("tab", "Discover", "btn-secondary" + (state.tab === "discover" ? " " : ""), 'data-tab="discover"')}
+      ${button("tab", "My chats (" + state.chats.length + ")", "btn-secondary", 'data-tab="chats"')}
+    </div>`;
+  }
+
+  function mentorCard(p) {
+    const topics = p.topics.map(t => `<span class="pill">${esc(t)}</span>`).join("");
+    const active = state.selected === p.id;
+    let form = "";
+
+    if (active) {
+      const slots = allSlots(p);
+      form = `<div class="note">
+        <h3>Request a 20-minute chat</h3>
+        <label class="small muted" for="mentor-slot">Choose an available slot</label>
+        <select id="mentor-slot" data-action="lab-mentor-slot">
+          <option value="">Select a time</option>
+          ${slots.map(s => `<option value="${esc(s.value)}" ${state.slot === s.value ? "selected" : ""}>${esc(s.label)}</option>`).join("")}
+        </select>
+        <label class="small muted" for="mentor-note">A short introduction or question</label>
+        <textarea id="mentor-note" maxlength="240" placeholder="Hi! I'd love to learn about your career journey..." data-action="lab-mentor-note">${esc(state.note)}</textarea>
+        <div class="rowline">
+          ${button("close", "Close", "btn-secondary")}
+          ${button("send", "Send request", "primary", `data-person="${p.id}"`)}
+        </div>
+      </div>`;
+    }
+
+    return `<div class="ed-card">
+      <div class="rowline" style="align-items:flex-start">
+        <div class="rowline" style="justify-content:flex-start;min-width:0">
+          <div class="avatar">${esc(p.name.split(" ").map(x => x[0]).join(""))}</div>
+          <div style="min-width:0">
+            <h3>${esc(p.name)}</h3>
+            <div class="small muted">${esc(p.company)} · FLAME Batch ${esc(p.year)}</div>
+          </div>
+        </div>
+        <span class="pill">${esc(p.industry)}</span>
+      </div>
+      <div class="topics">${topics}</div>
+      <div class="small muted">Available this week · 20 minutes</div>
+      <div style="margin-top:10px">${button("request", active ? "Request open" : "Request a slot", "primary", `data-person="${p.id}"`)}</div>
+      ${form}
+    </div>`;
+  }
+
+  function discover() {
+    const industries = ["All", "Consulting", "FMCG", "Finance", "Tech", "Marketing"];
+    const q = state.search.trim().toLowerCase();
+    const filtered = people.filter(p =>
+      (state.filter === "All" || p.industry === state.filter) &&
+      (!q || [p.name, p.company, p.industry, ...p.topics].join(" ").toLowerCase().includes(q))
+    );
+
+    return `<div class="ed-card">
+      <h3>Find your mentor</h3>
+      <div class="small muted">Explore alumni and start a conversation about your next career move.</div>
+      <input type="search" placeholder="Search topics, industries or mentors..." value="${esc(state.search)}" data-action="lab-mentor-search" aria-label="Search mentors">
+      <div class="filters">${industries.map(x => button("filter", esc(x), "chip-btn" + (state.filter === x ? " on" : ""), `data-filter="${esc(x)}"`)).join("")}</div>
+      <div class="small muted">${filtered.length} alumni found</div>
+    </div>
+    ${filtered.length ? filtered.map(mentorCard).join("") : `<div class="ed-card empty"><h3>No mentors found</h3><p class="muted">Try another industry or search term.</p>${button("clear", "Clear filters", "btn-secondary")}</div>`}`;
+  }
+
+  function chatCard(c) {
+    const p = people.find(x => x.id === c.person);
+    if (!p) return "";
+    const slot = allSlots(p).find(s => s.value === c.slot);
+    const checks = [
+      "Read about the mentor's industry and company",
+      "Prepare two thoughtful questions",
+      "Write down one career goal for the conversation"
+    ];
+
+    return `<div class="ed-card">
+      <div class="rowline">
+        <div><h3>${esc(p.name)}</h3><div class="small muted">${esc(p.industry)} · ${esc(p.company)}</div></div>
+        <span class="pill on">${esc(c.status)}</span>
+      </div>
+      <div class="note">
+        <div><strong>20-minute career chat</strong></div>
+        <div class="small muted">${esc(slot ? slot.label : c.slot)}</div>
+        ${c.note ? `<p class="small">${esc(c.note)}</p>` : ""}
+      </div>
+      ${c.status === "Requested" ? `<p class="small muted">Your request has been recorded in this demo.</p>${button("refresh", "Refresh status", "primary", `data-chat="${esc(c.id)}"`)} ` : `<div class="green small">Your chat is confirmed.</div>`}
+      <div class="section-gap">
+        <h3>Before your chat</h3>
+        <div class="small muted">A quick preparation checklist</div>
+        ${checks.map((x, i) => `<label class="checkline"><input type="checkbox" data-action="lab-mentor-check" data-chat="${esc(c.id)}" data-check="${i}" ${state.checks[c.id + "_" + i] ? "checked" : ""}><span>${esc(x)}</span></label>`).join("")}
+      </div>
+      <div style="margin-top:12px">${button("cancel", "Cancel chat", "btn-secondary", `data-chat="${esc(c.id)}"`)}</div>
+    </div>`;
+  }
+
+  function chats() {
+    return state.chats.length
+      ? state.chats.map(chatCard).join("")
+      : `<div class="ed-card empty"><h3>No chats yet</h3><p class="muted">Your requested and confirmed chats will appear here.</p>${button("tab", "Explore alumni", "primary", 'data-tab="discover"')}</div>`;
+  }
+
+  function render() {
+    return `<div class="mentor-wrap">
+      <div class="rowline">
+        <span class="small muted">FLAME University · Pune</span>
+      </div>
+      <div style="padding:12px 2px 4px">
+        <h2>Alumni Mentor Connect</h2>
+        <p class="muted small">Make meaningful connections. Learn from alumni who have been where you want to go.</p>
+        <div class="rowline" style="justify-content:flex-start;margin-top:12px">
+          <div class="avatar" style="background:#e5eddf;color:#165C4A">AD</div>
+          <div><strong>Aditya Doshi</strong><div class="small muted">MBA PGB1 · Student</div></div>
+        </div>
+      </div>
+      ${tabs()}
+      ${state.tab === "discover" ? discover() : chats()}
+      <div class="small muted" style="text-align:center;padding:12px 4px">Demo experience · All mentors, availability and confirmations are sample data.</div>
+    </div>`;
+  }
+
+  function handleAction(act, btn) {
+    const d = btn.dataset || {};
+    const id = Number(d.person);
+    const chatId = d.chat;
+
+    switch (act) {
+      case "lab-mentor-tab":
+        state.tab = d.tab === "chats" ? "chats" : "discover";
+        state.selected = null;
+        window.LabsRerender();
+        return true;
+
+      case "lab-mentor-filter":
+        state.filter = d.filter || "All";
+        window.LabsRerender();
+        return true;
+
+      case "lab-mentor-clear":
+        state.filter = "All";
+        state.search = "";
+        window.LabsRerender();
+        return true;
+
+      case "lab-mentor-search":
+        state.search = btn.value || "";
+        return true;
+
+      case "lab-mentor-note":
+        state.note = btn.value || "";
+        return true;
+
+      case "lab-mentor-slot":
+        state.slot = btn.value || "";
+        return true;
+
+      case "lab-mentor-request":
+        if (!people.some(p => p.id === id)) return false;
+        state.selected = state.selected === id ? null : id;
+        state.slot = "";
+        state.note = "";
+        window.LabsRerender();
+        return true;
+
+      case "lab-mentor-close":
+        state.selected = null;
+        state.slot = "";
+        state.note = "";
+        window.LabsRerender();
+        return true;
+
+      case "lab-mentor-send": {
+        const p = people.find(x => x.id === id);
+        if (!p || !state.slot || !allSlots(p).some(s => s.value === state.slot)) return true;
+        if (state.chats.some(c => c.person === id && c.status !== "Cancelled")) return true;
+        state.chats.push({
+          id: "chat_" + Date.now() + "_" + id,
+          person: id,
+          slot: state.slot,
+          note: state.note.trim().slice(0, 240),
+          status: "Requested"
+        });
+        state.selected = null;
+        state.slot = "";
+        state.note = "";
+        state.tab = "chats";
+        save();
+        window.LabsRerender();
+        return true;
+      }
+
+      case "lab-mentor-refresh": {
+        const c = state.chats.find(x => x.id === chatId);
+        if (c && c.status === "Requested") {
+          c.status = "Confirmed";
+          save();
+        }
+        window.LabsRerender();
+        return true;
+      }
+
+      case "lab-mentor-cancel": {
+        const c = state.chats.find(x => x.id === chatId);
+        if (c) {
+          c.status = "Cancelled";
+          save();
+        }
+        window.LabsRerender();
+        return true;
+      }
+
+      case "lab-mentor-check": {
+        const key = chatId + "_" + d.check;
+        if (chatId && ["0", "1", "2"].includes(d.check)) {
+          state.checks[key] = !!btn.checked;
+          save();
+        }
+        return true;
+      }
+
+      default:
+        return false;
+    }
+  }
+
+  function handleInput(el) {
+    const act = el.dataset.action;
+    if (act === "lab-mentor-search") {
+      state.search = el.value || "";
+      return true;
+    }
+    if (act === "lab-mentor-note") {
+      state.note = (el.value || "").slice(0, 240);
+      return true;
+    }
+    return handleAction(act, el);
+  }
+
+  window.LabsParts[KEY] = {
+    title: "Alumni Mentor Connect",
+    blurb: "Book a short career chat with a FLAME alumnus",
+    render,
+    handleAction,
+    handleInput
+  };
+})();
+
+} catch (e) { console.warn("insights part failed", e); }
+  </script>
+
+  <!-- ===== SECTION: WIRING AND INIT (event delegation, auth wiring, boot) ===== -->
+  <!-- ===== SECTION: GUIDED TOUR (CHANGE 9, student and admin walkthroughs, replayable) ===== -->
+
+<!-- ===== SECTION: UX POLISH (service search hub wiring) ===== -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>window.__V3_PAGE__={"tab": "services", "mod": "labs", "screen": "countdown"};</script><script src="../assets/js/00.js"></script><script src="../assets/js/01.js"></script><script src="../assets/js/02.js"></script><script src="../assets/js/03.js"></script><script src="../assets/js/04.js"></script><script src="../assets/js/05.js"></script><script src="../assets/js/06.js"></script><script src="../assets/js/07.js"></script><script src="../assets/js/08.js"></script><script src="../assets/js/09.js"></script><script src="../assets/js/10.js"></script><script src="../assets/js/11.js"></script><script src="../assets/js/12.js"></script><script src="../assets/js/13.js"></script><script src="../assets/js/14.js"></script><script src="../assets/js/15.js"></script><script src="../assets/js/16.js"></script><script src="../assets/js/17.js"></script><script src="../assets/js/18.js"></script><script src="../assets/js/19.js"></script><script src="../assets/js/20.js"></script><script src="../assets/js/21.js"></script><script src="../assets/js/22.js"></script><script src="../assets/js/23.js"></script><script src="../assets/js/24.js"></script><script src="../assets/js/25.js"></script><script src="../assets/js/26.js"></script><script src="../assets/js/27.js"></script><script src="../assets/js/28.js"></script><script src="../assets/js/29.js"></script><script src="../assets/js/30.js"></script><script src="../assets/js/31.js"></script><script src="../assets/js/32.js"></script><script src="../assets/js/33.js"></script><script src="../assets/js/34.js"></script><script src="../assets/js/35.js"></script><script src="../assets/js/36.js"></script><script src="../assets/js/37.js"></script><script src="../assets/js/38.js"></script><script src="../assets/js/39.js"></script><script src="../assets/js/40.js"></script><script src="../assets/js/41.js"></script><script src="../assets/js/42.js"></script><script src="../assets/js/43.js"></script><script src="../assets/js/44.js"></script><script src="../assets/js/45.js"></script><script src="../assets/js/46.js"></script><script src="../assets/js/47.js"></script><script src="../assets/js/48.js"></script><script src="../assets/js/49.js"></script><script src="../assets/js/50.js"></script><script src="../assets/js/51.js"></script><script src="../assets/js/52.js"></script><script src="../assets/js/53.js"></script><script src="../assets/js/54.js"></script><script src="../assets/js/55.js"></script><script src="../assets/js/56.js"></script><script src="../assets/js/57.js"></script><script src="../assets/js/58.js"></script><script src="../assets/js/59.js"></script><script src="../assets/js/60.js"></script><script src="../assets/js/61.js"></script><script src="../assets/js/62.js"></script><script src="../assets/js/63.js"></script><script src="../assets/js/64.js"></script><script src="../assets/v3.js"></script></body></html>

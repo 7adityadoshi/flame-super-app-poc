@@ -1,0 +1,561 @@
+/* ==========================================================================
+   shell.css - Additive desktop responsiveness for Campus One
+   Desktop-only rules. The existing mobile layout remains unchanged.
+   ========================================================================== */
+
+@media (min-width: 900px) {
+
+  /* ------------------------------------------------------------------------
+     1. Unlock the original 480px phone frame.
+     Exact specificity and !important values beat the original frame locks.
+     Keep the original position:relative so absolute children remain anchored.
+     ------------------------------------------------------------------------ */
+  html body #phoneFrame.phone-frame {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    transform: none !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 100vh !important;
+    border: 0 !important;
+    outline: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html body #phoneFrame.phone-frame {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    background: var(--bg-app) !important;
+  }
+
+  html,
+  body {
+    width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    padding-bottom: 0;
+    background: var(--bg-backdrop);
+  }
+
+  .desktop-stage {
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background: var(--bg-backdrop);
+  }
+
+  /* Hide phone decoration and the desktop phone-use helper. */
+  .phone-status-strip,
+  .desktop-helper-pill {
+    display: none !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Sticky full-width header.
+     Its controls align with the same 1080px desktop content area.
+     ------------------------------------------------------------------------ */
+  html body .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    width: 100%;
+    max-width: none;
+    min-height: 60px;
+    margin: 0;
+    padding: 12px max(24px, calc((100% - 1080px) / 2));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 14px;
+    box-sizing: border-box;
+    background: var(--bg-app);
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .app-header .brand-wordmark,
+  .app-header .role-segmented,
+  .app-header .bell-trigger,
+  .app-header .fullscreen-toggle {
+    flex-shrink: 0;
+  }
+
+  .app-header .brand-wordmark:hover,
+  .app-header .bell-trigger:hover,
+  .app-header .role-seg-btn:hover {
+    background: var(--bg-subtle);
+    border-radius: var(--radius-input);
+  }
+
+  .app-header button:focus-visible {
+    outline: 2px solid var(--accent-cobalt);
+    outline-offset: 2px;
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Fixed desktop bottom navigation.
+     A centered floating pill keeps the navigation accessible without turning
+     it into a full-width mobile-style dock. It remains below sheets and
+     modal overlays in the stacking order.
+     ------------------------------------------------------------------------ */
+  html body .phone-frame .bottom-nav,
+  html body .phone-frame #studentBottomNav {
+    position: fixed !important;
+    top: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: 16px !important;
+    width: calc(100% - 48px) !important;
+    max-width: 560px !important;
+    height: 72px !important;
+    min-height: 72px !important;
+    max-height: 72px !important;
+    margin: 0 !important;
+    padding: 7px 10px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    grid-template-columns: none !important;
+    overflow: visible !important;
+    transform: translateX(-50%) !important;
+    border: 1px solid var(--border-strong) !important;
+    border-radius: 24px !important;
+    background: var(--bg-ivory) !important;
+    box-shadow: 0 8px 24px rgba(28, 25, 23, 0.14) !important;
+    z-index: 80 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Five equal-width tabs with icon above label. */
+  html body .bottom-nav .nav-tab {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    float: none !important;
+    flex: 1 1 0 !important;
+    display: inline-flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 58px !important;
+    min-height: 58px !important;
+    max-height: 58px !important;
+    margin: 0 !important;
+    padding: 7px 8px !important;
+    border: 1px solid transparent !important;
+    border-radius: 17px !important;
+    background: transparent !important;
+    color: var(--ink-secondary) !important;
+    font-family: var(--font-sans);
+    font-size: 0.86rem !important;
+    font-weight: 600;
+    line-height: 1.08 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition:
+      background 0.16s var(--ease-fast),
+      color 0.16s var(--ease-fast),
+      border-color 0.16s var(--ease-fast);
+  }
+
+  html body .bottom-nav .nav-tab > span {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    line-height: 1.08 !important;
+    white-space: nowrap !important;
+  }
+
+  html body .bottom-nav .nav-tab .nav-tab-icon {
+    color: currentColor;
+  }
+
+  html body .bottom-nav .nav-tab svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+  }
+
+  html body .bottom-nav .nav-tab .nav-mini-dot {
+    position: absolute !important;
+    top: 7px !important;
+    right: calc(50% - 17px) !important;
+    width: 6px !important;
+    height: 6px !important;
+    min-width: 6px !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+  }
+
+  html body .bottom-nav .nav-tab:hover {
+    background: var(--bg-subtle) !important;
+    color: var(--ink-primary) !important;
+  }
+
+  html body .bottom-nav .nav-tab.active {
+    background: var(--surf-powder) !important;
+    color: var(--accent-cobalt) !important;
+    border-color: var(--border-powder) !important;
+  }
+
+  html body .bottom-nav .nav-tab:focus-visible {
+    outline: 2px solid var(--accent-cobalt);
+    outline-offset: 2px;
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Centered 1080px main content.
+     Normal top padding follows the sticky header. Bottom padding clears the
+     72px dock, its 16px offset, and a comfortable content gap.
+     ------------------------------------------------------------------------ */
+  html body .app-main,
+  html body #mainViewport {
+    width: 100% !important;
+    max-width: 1080px !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+    padding: 32px 24px 132px !important;
+    flex: 1 1 auto !important;
+    overflow: visible !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  html body .app-main > * {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box;
+  }
+
+  html body .app-main .home-wrap,
+  html body .app-main .student-home,
+  html body .app-main .admin-home,
+  html body .app-main .module-screen,
+  html body .app-main .stack-12,
+  html body .app-main .stack-16,
+  html body .app-main .stack-20,
+  html body .app-main .ed-grid,
+  html body .app-main .v3hub-grid,
+  html body .app-main .feed-list,
+  html body .app-main .card-list,
+  html body .app-main .service-list {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box;
+  }
+
+  html body .app-main [id] {
+    scroll-margin-top: 76px;
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Conservative desktop card grids.
+     ------------------------------------------------------------------------ */
+  html body .app-main .v3hub-grid,
+  html body .app-main .ed-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  html body .app-main .stack-12:not(.cover-page):not(.gyaan-chat):not(:has(form)):not(:has(input)):not(:has(textarea)):not(:has(select)):not(:has(table)):not(:has(.tabs)):not(:has(.tabrow)):not(:has(.rm-tabs)):has(> .ed-card + .ed-card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+
+  html body .app-main .module-screen:not(.cover-page):not(.gyaan-chat):not(:has(form)):not(:has(input)):not(:has(textarea)):not(:has(select)):not(:has(table)):not(:has(.tabs)):not(:has(.tabrow)):not(:has(.rm-tabs)):has(> .ed-card + .ed-card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  html body .app-main form,
+  html body .app-main table,
+  html body .app-main .tabs,
+  html body .app-main .tabrow,
+  html body .app-main .rm-tabs,
+  html body .app-main .gyaan-chat,
+  html body .app-main .chat-wrap,
+  html body .app-main .chat-thread,
+  html body .app-main .composer,
+  html body .app-main .search-row,
+  html body .app-main .filter-row {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+
+  html body .app-main .ed-card {
+    min-width: 0;
+    max-width: none;
+    padding: 18px;
+    content-visibility: visible;
+    contain-intrinsic-size: auto;
+    transition:
+      transform 0.16s var(--ease-fast),
+      box-shadow 0.16s var(--ease-fast),
+      border-color 0.16s var(--ease-fast);
+  }
+
+  html body .app-main .ed-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(28, 25, 23, 0.08);
+  }
+
+  html body .app-main .ed-card button:hover,
+  html body .app-main button:hover {
+    filter: brightness(0.985);
+  }
+
+  html body .app-main button:focus-visible,
+  html body .app-main a:focus-visible {
+    outline: 2px solid var(--accent-cobalt);
+    outline-offset: 2px;
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Bottom sheet becomes a centered desktop dialog.
+     It remains above the bottom navigation.
+     ------------------------------------------------------------------------ */
+  html body .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+    background: rgba(28, 25, 23, 0.28);
+  }
+
+  html body .sheet-panel,
+  html body #sheetPanel {
+    position: relative;
+    inset: auto;
+    width: min(640px, calc(100vw - 48px));
+    max-width: 640px;
+    max-height: min(85vh, 760px);
+    margin: auto;
+    overflow-y: auto;
+    transform: none;
+    border-radius: 22px;
+    background: var(--bg-ivory);
+    box-shadow: 0 12px 40px rgba(28, 25, 23, 0.18);
+  }
+
+  html body .sheet-handle-bar {
+    display: none;
+  }
+
+  html body .sheet-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg-ivory);
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Full-screen auth gate with centered 440px card.
+     ------------------------------------------------------------------------ */
+  html body .auth-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px;
+    box-sizing: border-box;
+    background: var(--bg-app);
+  }
+
+  html body .auth-gate .cover-page {
+    width: 100% !important;
+    max-width: 440px !important;
+    margin: auto !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* ------------------------------------------------------------------------
+     8. Desktop typography scale.
+     ------------------------------------------------------------------------ */
+  body {
+    font-size: 17.5px;
+    line-height: 1.58;
+  }
+
+  html body .app-header,
+  html body .app-header button,
+  html body .app-main,
+  html body .sheet-panel,
+  html body .auth-gate {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  html body .app-header .brand-title {
+    font-size: 1.12rem;
+    line-height: 1.15;
+  }
+
+  html body .app-header .role-seg-btn,
+  html body .app-header .bell-trigger,
+  html body .app-header .fullscreen-toggle {
+    font-size: 1rem;
+    line-height: 1.15;
+    padding: 9px 12px;
+  }
+
+  .app-main h1 {
+    font-size: clamp(2.4rem, 2.7vw, 2.6rem);
+    line-height: 1.08;
+  }
+
+  .app-main h2 {
+    font-size: clamp(1.9rem, 2.1vw, 2.2rem);
+    line-height: 1.12;
+  }
+
+  .app-main h3 {
+    font-size: clamp(1.25rem, 1.45vw, 1.35rem);
+    line-height: 1.18;
+  }
+
+  html body .app-main p,
+  html body .app-main li,
+  html body .app-main label,
+  html body .app-main .card-caption,
+  html body .app-main .demo-source-label {
+    font-size: 1rem;
+    line-height: 1.58;
+  }
+
+  html body .app-main .ed-card h3,
+  html body .app-main .ed-card .card-title,
+  html body .app-main .ed-card .ed-title,
+  html body .app-main .ed-card strong {
+    font-size: 1.28rem;
+    line-height: 1.2;
+  }
+
+  html body .app-main .ed-card p,
+  html body .app-main .ed-card span,
+  html body .app-main .ed-card small,
+  html body .app-main .ed-card .card-caption,
+  html body .app-main .ed-card .meta,
+  html body .app-main .ed-card .ed-meta {
+    font-size: 1rem;
+    line-height: 1.52;
+  }
+
+  html body .app-main button,
+  html body .app-main .btn-primary,
+  html body .app-main .btn-secondary,
+  html body .app-main .pill,
+  html body .app-main input,
+  html body .app-main textarea,
+  html body .app-main select {
+    font-size: 1rem;
+    line-height: 1.25;
+    padding: 10px 14px;
+  }
+
+  html body .app-main input,
+  html body .app-main textarea,
+  html body .app-main select {
+    line-height: 1.4;
+    padding: 12px 14px;
+  }
+
+  html body .sheet-title {
+    font-size: 1.65rem;
+    line-height: 1.16;
+  }
+
+  html body .sheet-body,
+  html body .sheet-body p,
+  html body .sheet-body li,
+  html body .sheet-body label,
+  html body .sheet-body input,
+  html body .sheet-body textarea,
+  html body .sheet-body select,
+  html body .sheet-body button {
+    font-size: 1rem;
+    line-height: 1.52;
+  }
+
+  /* ------------------------------------------------------------------------
+     9. Preserve utility layers and hidden behavior.
+     ------------------------------------------------------------------------ */
+  html body .live-toast {
+    position: fixed;
+    left: auto;
+    right: 24px;
+    bottom: 104px;
+    max-width: 420px;
+    z-index: 90;
+  }
+
+  html body .skip-link:focus {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 200;
+  }
+
+  html body .co-tour {
+    z-index: 140;
+  }
+
+  html body [hidden] {
+    display: none !important;
+  }
+}

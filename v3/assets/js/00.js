@@ -1,0 +1,3 @@
+(function(){function mk(){var m={};return {getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}}
+['localStorage','sessionStorage'].forEach(function(n){var ok=true;try{var s=window[n];s.setItem('__t','1');s.removeItem('__t')}catch(e){ok=false}
+if(!ok){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch(e2){}}})})();
