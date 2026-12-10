@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Campus One</title>
+<script>
+  /* GitHub Pages has no rewrite rule, so a path-style deep link lands here.
+     Hand the path to the app's own router instead of showing a 404. */
+  (function () {
+    var base = "/flame-super-app-poc/v4/";
+    var path = location.pathname.replace(/^\/flame-super-app-poc\/v4/, "");
+    var known = /^\/(student|admin)(\/|$)/.test(path);
+    var target = base + (known ? "#" + path : "#/student/home") + location.search + location.hash;
+    location.replace(target);
+  })();
+</script></head>
+<body><p>Opening Campus One. <a href="/flame-super-app-poc/v4/">Continue</a></p></body></html>
