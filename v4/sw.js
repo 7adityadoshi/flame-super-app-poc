@@ -64,7 +64,13 @@ self.addEventListener('fetch', (event) => {
           const cache = await caches.open(CACHE);
           const cached = (await cache.match(SHELL)) || (await cache.match(request));
           if (cached) return cached;
-          const stamp = new Date().toISOString();
+          const stamp = new Date().toLocaleString('en-IN', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+          });
           return new Response(OFFLINE_PAGE.replace('__WHEN__', stamp), {
             headers: { 'Content-Type': 'text/html; charset=utf-8' },
             status: 503,
